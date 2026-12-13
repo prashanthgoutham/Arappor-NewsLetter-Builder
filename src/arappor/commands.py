@@ -249,3 +249,33 @@ def _register_schedule(sub):
     s = sub.add_parser("schedule", help="install, remove or show the Windows scheduled scans")
     s.add_argument("action", choices=["install", "remove", "show"])
     s.set_defaults(fn=cmd_schedule)
+
+
+# ---------------------------------------------------------------- skill
+
+def install_skill(root, dest=None):
+    import shutil
+    from pathlib import Path
+    src = Path(root) / "skill"
+    dest = Path(dest) if dest else Path.home() / ".claude" / "skills" / "arappor-newsletter"
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(src, dest)
+    return dest
+
+
+def cmd_skill(a):
+    from .config import load_config
+    from pathlib import Path
+    cfg = load_config(Path.cwd())
+    dest = install_skill(cfg.root)
+    _out(f"Installed the Claude skill to {dest}. In Claude Code, ask for \"last month's Arappor newsletter\" "
+         "or run /arappor-newsletter.")
+    return 0
+
+
+@extra
+def _register_skill(sub):
+    s = sub.add_parser("skill", help="install the Claude skill into ~/.claude/skills/arappor-newsletter")
+    s.add_argument("action", choices=["install"])
+    s.set_defaults(fn=cmd_skill)
