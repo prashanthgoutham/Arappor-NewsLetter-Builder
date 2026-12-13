@@ -73,7 +73,7 @@ def resolve_pending(conn, resolver, budget: int) -> int:
     """Retry Google News links left unresolved; merge into an existing row for the same article."""
     done = 0
     for r in conn.execute("select id, alt_url, relevant, mentions_arappor from articles where canonical_status='unresolved' "
-                          "and alt_url is not null order by published_at desc limit ?", (max(budget, 0),)).fetchall():
+                          "and alt_url is not null order by relevant desc, mentions_arappor desc, published_at desc limit ?", (max(budget, 0),)).fetchall():
         if conn.in_transaction:
             conn.commit()
         url, status = resolver(r["alt_url"])

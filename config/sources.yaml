@@ -39,7 +39,7 @@ sources:
   - {id: gnews-thehindu, name: "Google News – The Hindu", kind: news, mechanism: gnews, params: {domains: [thehindu.com], lang: en}}
   - {id: gnews-toi, name: "Google News – Times of India", kind: news, mechanism: gnews, params: {domains: [timesofindia.indiatimes.com], lang: en}}
   - {id: gnews-tnie, name: "Google News – New Indian Express", kind: news, mechanism: gnews, params: {domains: [newindianexpress.com], lang: en}}
-  - {id: gnews-dtnext, name: "Google News – DT Next", kind: news, mechanism: gnews, params: {domains: [dtnext.in], lang: en}}
+  - {id: gnews-dtnext, name: "Google News – DT Next", kind: news, mechanism: gnews, params: {domains: [dtnext.in], lang: en, regional: true}}
   - {id: gnews-indianexpress, name: "Google News – Indian Express", kind: news, mechanism: gnews, params: {domains: [indianexpress.com], lang: en}}
   - {id: gnews-federal, name: "Google News – The Federal", kind: news, mechanism: gnews, params: {domains: [thefederal.com], lang: en}}
   # The News Minute: its RSS returns one item and its robots.txt blocks the "Claude" agent -> Google News only, never fetch pages.
