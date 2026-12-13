@@ -94,6 +94,87 @@ def cmd_status(a):
     return 0
 
 
+def issue_dir(cfg, month: str):
+    d = cfg.root / "issues" / month
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def render_language(cfg, conn, month, lang, final, formats=("pdf", "docx", "eml", "csv", "research", "bundle")):
+    """Render one edition and every output beside it. Returns (folder, RenderResult, written paths)."""
+    from . import issue
+    from .render import email as remail
+    from .render.emailsafe import check_email_html
+    base = issue_dir(cfg, month)
+    out = base / lang
+    out.mkdir(parents=True, exist_ok=True)
+    res = remail.render_email(conn, cfg, month, lang, final=final, outdir=base)
+    written = {"html": out / "newsletter.html"}
+    written["html"].write_text(res.html, encoding="utf-8")
+    if res.compact_html:
+        written["compact"] = out / "newsletter-compact.html"
+        written["compact"].write_text(res.compact_html, encoding="utf-8")
+    try:
+        from .render import outputs
+    except ImportError:  # outputs module arrives with task 10
+        outputs = None
+    if outputs is not None:
+        written.update(outputs.write_all(conn, cfg, month, lang, res, out, base, formats))
+    links = {k: p.name for k, p in written.items() if k in ("pdf", "docx", "eml", "csv", "bundle")}
+    if "compact" in written:
+        links["compact email"] = written["compact"].name
+    written["preview"] = out / "newsletter-preview.html"
+    written["preview"].write_text(remail.render_preview(res, month, lang, links), encoding="utf-8")
+    res.warnings += [f"email check: {p}" for p in check_email_html(res.html, final=final)]
+    if final:
+        issue.mark_rendered(conn, month, lang)
+    return out, res, written
+
+
+def cmd_render(a):
+    from .render.email import RenderError
+    cfg, conn = _ctx()
+    code = 0
+    for lang in (a.lang,) if a.lang else ("en", "ta"):
+        try:
+            out, res, written = render_language(cfg, conn, a.month, lang, a.final)
+        except RenderError as e:
+            _out(f"{lang}: not rendered. {e}")
+            code = 1
+            continue
+        _out(f"{lang}: {'FINAL' if a.final else 'draft'} rendered, {res.size_bytes // 1024} KB. Subject: {res.subject}")
+        for k, p in written.items():
+            _out(f"  {k:9} {p}")
+        for w in res.warnings:
+            _out(f"  note: {w}")
+    return code
+
+
+def cmd_image(a):
+    from .render import images
+    _, conn = _ctx()
+    iid = images.permit(conn, a.url, a.basis, a.attribution, a.alt or "", a.caption or "")
+    _out(f"Recorded permission for image {iid}: {a.url}\nUse it as image_ref \"img:{iid}\" (or via the article that carries it).")
+    return 0
+
+
+@extra
+def _register_render(sub):
+    s = sub.add_parser("render", help="render the newsletter (draft by default; --final after gate 2 and image upload)")
+    s.add_argument("month")
+    s.add_argument("--lang", choices=["en", "ta"])
+    s.add_argument("--final", action="store_true", help="use image_base_url links; needs the copy approved")
+    s.set_defaults(fn=cmd_render)
+    s = sub.add_parser("image", help="record permission to reproduce an image")
+    s.add_argument("action", choices=["permit"])
+    s.add_argument("url")
+    s.add_argument("--basis", required=True, help="licence or written permission, e.g. 'own photo' or 'email from The Hindu, 2 Dec'")
+    s.add_argument("--attribution", required=True, help="credit line shown under the image")
+    s.add_argument("--alt")
+    s.add_argument("--caption")
+    s.set_defaults(fn=cmd_image)
+
+
 @extra
 def _register_issue(sub):
     s = sub.add_parser("select", help="save selection.json (story picks) written by Claude")

@@ -1,0 +1,210 @@
+{#- Your Arappor – Last Month: email-safe newsletter. Tables + inline CSS only; the <style> block holds mobile tweaks. -#}
+{%- set serif = f.serif %}{% set sans = f.sans %}{% set lh = f.lh -%}
+{%- macro p(text, size=16, color=c.ink, extra="") -%}
+<p style="margin:0 0 14px 0;font-family:{{ sans }};font-size:{{ size }}px;line-height:{{ lh }};color:{{ color }};{{ extra }}">{{ text }}</p>
+{%- endmacro -%}
+{%- macro label(text, color=c.red) -%}
+<p style="margin:0 0 4px 0;font-family:{{ sans }};font-size:13px;line-height:1.4;font-weight:bold;color:{{ color }};">{{ text }}</p>
+{%- endmacro -%}
+{%- macro sources_line(sources, prefix) -%}
+{% if sources %}<p style="margin:10px 0 0 0;font-family:{{ sans }};font-size:13px;line-height:1.6;color:{{ c.muted }};">{{ prefix }}:
+{% for src in sources %}<a href="{{ src.url }}" style="color:{{ c.red }};text-decoration:underline;">{{ src.label }}{% if src.date %}, {{ src.date }}{% endif %}</a>{% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+{%- endmacro -%}
+{%- macro image(img, width=536) -%}
+{% if img %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 16px 0;"><tr><td>
+<a href="{{ img.link }}" style="text-decoration:none;"><img src="{{ img.url }}" width="{{ width }}" alt="{{ img.alt }}" class="fluid" style="display:block;width:100%;max-width:{{ width }}px;height:auto;border:0;"></a>
+<p style="margin:6px 0 0 0;font-family:{{ sans }};font-size:12px;line-height:1.5;color:{{ c.muted }};">{% if img.caption %}{{ img.caption }}. {% endif %}{{ img.attribution }}</p>
+</td></tr></table>
+{% endif %}
+{%- endmacro -%}
+{%- macro section_head(title, color=c.red) -%}
+<tr><td class="px" style="padding:40px 32px 6px 32px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="border-left:4px solid {{ color }};padding:2px 0 2px 12px;font-family:{{ serif }};font-size:24px;line-height:1.3;font-weight:bold;color:{{ c.ink }};">{{ title }}</td>
+</tr></table></td></tr>
+{%- endmacro -%}
+{%- macro story(st, watch=False) -%}
+<tr><td class="px" style="padding:22px 32px 26px 32px;border-bottom:1px solid {{ c.rule }};">
+<a name="story-{{ st.story_id }}" id="story-{{ st.story_id }}"></a>
+{% if st.kicker %}{{ label(st.kicker, c.watch if watch else c.red) }}{% endif %}
+<h3 style="margin:0 0 12px 0;font-family:{{ serif }};font-size:22px;line-height:1.3;font-weight:bold;color:{{ c.ink }};">{{ st.headline }}</h3>
+{% if not watch %}{{ image(st.image) }}{% endif %}
+{% if compact or watch %}
+{{ p(st.summary if compact or not st.latest else st.latest) }}
+{% if compact and issue_url %}<p style="margin:0;font-family:{{ sans }};font-size:15px;font-weight:bold;"><a href="{{ issue_url }}#story-{{ st.story_id }}" style="color:{{ c.red }};text-decoration:underline;">{{ s.read_full }}</a></p>{% endif %}
+{% else %}
+{% for para in st.body %}{{ p(para) }}{% endfor %}
+{% if st.arappor_highlighted %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 14px 0;"><tr>
+<td style="border-left:3px solid {{ c.red }};background:{{ c.tint }};padding:12px 16px;">
+{{ label(s.arappor_highlighted) }}{{ p(st.arappor_highlighted, 15, c.ink, "margin:0;") }}
+</td></tr></table>
+{% endif %}
+{% if st.media_reported %}{{ label(s.media_reported, c.ink) }}{{ p(st.media_reported, 15) }}{% endif %}
+{% if st.timeline %}
+{{ label(s.timeline, c.ink) }}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 12px 0;">
+{% for t in st.timeline %}
+<tr>
+<td width="74" valign="top" style="width:74px;padding:0 10px 10px 0;font-family:{{ sans }};font-size:13px;line-height:1.5;font-weight:bold;color:{{ c.red }};white-space:nowrap;">{{ t.date }}</td>
+<td valign="top" style="border-left:2px solid {{ c.red }};padding:0 0 10px 12px;font-family:{{ sans }};font-size:14px;line-height:1.55;color:{{ c.ink }};">{{ t.text }}{% for src in t.sources %} <a href="{{ src.url }}" style="color:{{ c.muted }};text-decoration:underline;">({{ src.label }})</a>{% endfor %}</td>
+</tr>
+{% endfor %}
+</table>
+{% endif %}
+{% if st.latest %}{{ label(s.latest, c.ink) }}{{ p(st.latest, 15) }}{% endif %}
+{% endif %}
+{{ sources_line(st.sources, s.sources) }}
+</td></tr>
+{%- endmacro -%}
+{%- macro donation_block() -%}
+<!-- donation -->
+<tr><td class="px" style="background:{{ c.deep }};padding:36px 32px 34px 32px;">
+<h2 style="margin:0 0 14px 0;font-family:{{ serif }};font-size:26px;line-height:1.3;font-weight:bold;color:#FFFFFF;">{{ donation.heading }}</h2>
+{{ p(donation.body, 16, "#F3E3E2") }}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 12px 0;"><tr>
+<td align="center" bgcolor="#FFFFFF" style="border-radius:4px;background:#FFFFFF;">
+<a href="{{ nl.donate_url }}" style="display:inline-block;padding:14px 28px;font-family:{{ sans }};font-size:16px;font-weight:bold;line-height:1.2;color:{{ c.red }};text-decoration:none;border-radius:4px;">{{ donation.button }}</a>
+</td></tr></table>
+{{ p(donation.note, 14, "#E7C9C7", "margin:0;") }}
+</td></tr>
+{%- endmacro -%}
+<!DOCTYPE html>
+<html lang="{{ lang }}" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<title>{{ subject }}</title>
+<style>
+  body { margin:0; padding:0; }
+  a { color:{{ c.red }}; }
+  @media only screen and (max-width:620px) {
+    .wrap { width:100% !important; }
+    .px { padding-left:20px !important; padding-right:20px !important; }
+    .stack { display:block !important; width:100% !important; padding:0 0 18px 0 !important; }
+    .h1 { font-size:30px !important; line-height:1.2 !important; }
+    img.fluid { width:100% !important; height:auto !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:{{ c.page }};">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">{{ cover.dek or cover.headline }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{{ c.page }};">
+<tr><td align="center" style="padding:24px 10px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="wrap" style="width:600px;max-width:600px;background:#FFFFFF;">
+
+<!-- masthead -->
+<tr><td class="px" style="padding:26px 32px 18px 32px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td width="72" valign="middle" style="width:72px;"><a href="{{ nl.website }}" style="text-decoration:none;"><img src="{{ logo.url }}" width="64" height="64" alt="{{ logo.alt }}" style="display:block;width:64px;height:64px;border:0;"></a></td>
+<td valign="middle" style="padding-left:14px;">
+<p style="margin:0;font-family:{{ serif }};font-size:25px;line-height:1.25;font-weight:bold;color:{{ c.ink }};">{{ titles[0] }}</p>
+<p style="margin:3px 0 0 0;font-family:{{ sans }};font-size:15px;line-height:1.4;color:{{ c.red }};">{{ titles[1] }}</p>
+</td></tr></table>
+</td></tr>
+<tr><td class="px" style="padding:0 32px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:3px solid {{ c.red }};"><tr>
+<td style="padding:8px 0 0 0;font-family:{{ sans }};font-size:14px;font-weight:bold;color:{{ c.ink }};">{{ month_label }}</td>
+<td align="right" style="padding:8px 0 0 0;font-family:{{ sans }};font-size:13px;color:{{ c.muted }};">{{ s.issue_label }}, <a href="{{ nl.website }}" style="color:{{ c.muted }};text-decoration:underline;">arappor.org</a></td>
+</tr></table>
+</td></tr>
+
+<!-- cover -->
+<tr><td style="padding:18px 0 0 0;"></td></tr>
+<tr><td class="px" style="background:{{ c.red }};padding:34px 32px 32px 32px;">
+<p style="margin:0 0 10px 0;font-family:{{ sans }};font-size:14px;line-height:1.4;font-weight:bold;color:#F6D3D1;">{{ cover.kicker or s.section_titles.cover }}</p>
+<h1 class="h1" style="margin:0 0 14px 0;font-family:{{ serif }};font-size:36px;line-height:1.18;font-weight:bold;color:#FFFFFF;">{{ cover.headline }}</h1>
+{% if cover.dek %}<p style="margin:0;font-family:{{ sans }};font-size:18px;line-height:1.5;color:#FBE9E8;">{{ cover.dek }}</p>{% endif %}
+</td></tr>
+{% if cover.image %}
+<tr><td><a href="{{ cover.image.link }}" style="text-decoration:none;"><img src="{{ cover.image.url }}" width="600" alt="{{ cover.image.alt }}" class="fluid" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></a></td></tr>
+<tr><td class="px" style="padding:6px 32px 0 32px;font-family:{{ sans }};font-size:12px;line-height:1.5;color:{{ c.muted }};">{{ cover.image.attribution }}</td></tr>
+{% endif %}
+<tr><td class="px" style="padding:24px 32px 6px 32px;">
+{% for para in cover.intro | paras %}{{ p(para, 17) }}{% endfor %}
+{% if editor_note %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 10px 0;"><tr>
+<td style="border-top:1px solid {{ c.rule }};padding-top:12px;">{{ label(s.editor_note, c.muted) }}{{ p(editor_note, 15, c.muted, "margin:0;") }}</td></tr></table>
+{% endif %}
+</td></tr>
+
+<!-- numbers -->
+{{ section_head(s.section_titles.numbers) }}
+<tr><td class="px" style="padding:6px 32px 4px 32px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+{% for n in numbers %}
+<tr>
+<td style="padding:9px 0;border-bottom:1px solid {{ c.rule }};font-family:{{ sans }};font-size:15px;line-height:1.4;color:{{ c.ink }};">{{ n.label }}</td>
+<td align="right" style="padding:9px 0;border-bottom:1px solid {{ c.rule }};font-family:{{ serif }};font-size:26px;line-height:1.1;font-weight:bold;color:{{ c.red }};">{{ n.value }}</td>
+</tr>
+{% endfor %}
+</table>
+</td></tr>
+<!-- /numbers -->
+
+{% if donation_after < 0 %}{{ donation_block() }}{% endif %}
+{% for b in blocks %}
+<!-- section:{{ b.key }} -->
+{{ section_head(b.title, c.watch if b.key == 'watch' else c.red) }}
+{% if b.key == 'social' %}
+<tr><td class="px" style="padding:14px 32px 10px 32px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+{% for row in b.social | batch(2) %}
+<tr>
+{% for item in row %}
+<td class="stack" width="50%" valign="top" style="width:50%;padding:0 {{ '10px' if loop.first else '0' }} 20px {{ '0' if loop.first else '10px' }};">
+{% if item.image %}<a href="{{ item.url }}" style="text-decoration:none;"><img src="{{ item.image.url }}" width="258" alt="{{ item.image.alt }}" class="fluid" style="display:block;width:100%;max-width:258px;height:auto;border:0;margin:0 0 8px 0;"></a>{% endif %}
+<p style="margin:0 0 4px 0;font-family:{{ sans }};font-size:12px;line-height:1.4;color:{{ c.muted }};">{{ item.platform }}{% if item.account %} @{{ item.account }}{% endif %}, {{ item.date }}</p>
+<p style="margin:0 0 6px 0;font-family:{{ sans }};font-size:15px;line-height:{{ lh }};color:{{ c.ink }};">{{ item.context or item.text }}</p>
+<a href="{{ item.url }}" style="font-family:{{ sans }};font-size:14px;font-weight:bold;color:{{ c.red }};text-decoration:underline;">{{ s.view_post }}</a>
+</td>
+{% endfor %}
+{% if row | length == 1 %}<td class="stack" width="50%" style="width:50%;"></td>{% endif %}
+</tr>
+{% endfor %}
+</table>
+</td></tr>
+{% else %}
+{% for st in b.stories %}{{ story(st, watch=(b.key == 'watch')) }}{% endfor %}
+{% endif %}
+{% if loop.index0 == donation_after %}{{ donation_block() }}{% endif %}
+{% endfor %}
+
+{% if directory %}
+<!-- section:directory -->
+{{ section_head(s.section_titles.directory, c.muted) }}
+<tr><td class="px" style="padding:6px 32px 20px 32px;">
+{{ p(s.directory_intro, 14, c.muted) }}
+{% for g in directory %}
+<p style="margin:14px 0 4px 0;font-family:{{ sans }};font-size:14px;font-weight:bold;color:{{ c.ink }};">{{ g.name }}</p>
+{% for it in g.entries %}
+<p style="margin:0 0 5px 0;font-family:{{ sans }};font-size:13px;line-height:1.5;color:{{ c.muted }};">{{ it.date }}&nbsp; <a href="{{ it.url }}" style="color:{{ c.ink }};text-decoration:underline;">{{ it.title }}</a></p>
+{% endfor %}
+{% endfor %}
+</td></tr>
+{% elif compact and issue_url %}
+<tr><td class="px" style="padding:28px 32px 20px 32px;">{{ p(s.directory_intro, 14, c.muted, "margin:0;") }}<a href="{{ issue_url }}" style="font-family:{{ sans }};font-size:14px;font-weight:bold;color:{{ c.red }};">{{ s.read_full }}</a></td></tr>
+{% endif %}
+
+<!-- footer -->
+<tr><td class="px" style="background:{{ c.foot }};padding:26px 32px 30px 32px;border-top:1px solid {{ c.rule }};">
+<p style="margin:0 0 8px 0;font-family:{{ sans }};font-size:14px;font-weight:bold;color:{{ c.ink }};">{{ s.follow }}</p>
+<p style="margin:0 0 16px 0;font-family:{{ sans }};font-size:14px;line-height:1.6;">
+<a href="{{ nl.social_links.x }}" style="color:{{ c.red }};text-decoration:underline;">X</a>&nbsp;&nbsp;
+<a href="{{ nl.social_links.facebook }}" style="color:{{ c.red }};text-decoration:underline;">Facebook</a>&nbsp;&nbsp;
+<a href="{{ nl.social_links.instagram }}" style="color:{{ c.red }};text-decoration:underline;">Instagram</a>&nbsp;&nbsp;
+<a href="{{ nl.social_links.youtube }}" style="color:{{ c.red }};text-decoration:underline;">YouTube</a>&nbsp;&nbsp;
+<a href="{{ nl.website }}" style="color:{{ c.red }};text-decoration:underline;">arappor.org</a>
+</p>
+{% if nl.contact_email %}<p style="margin:0 0 8px 0;font-family:{{ sans }};font-size:13px;line-height:1.6;color:{{ c.muted }};">{{ s.footer_contact }}: <a href="mailto:{{ nl.contact_email }}" style="color:{{ c.muted }};text-decoration:underline;">{{ nl.contact_email }}</a></p>{% endif %}
+<p style="margin:0;font-family:{{ sans }};font-size:12px;line-height:1.6;color:{{ c.muted }};">{{ s.footer_unsub }}</p>
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

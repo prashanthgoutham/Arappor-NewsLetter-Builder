@@ -58,6 +58,10 @@ def connect(path: Path | str) -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.execute("pragma busy_timeout = 30000")
+    try:
+        conn.execute("pragma journal_mode = wal")  # lets Claude read while a scheduled scan writes
+    except sqlite3.OperationalError:
+        pass
     cols = {r[1] for r in conn.execute("pragma table_info(story_events)")}
     if cols and "month" not in cols:  # pre-release layout: stories are re-imported from stories.json
         conn.executescript("drop table story_events; drop table stories; drop table timeline;")
