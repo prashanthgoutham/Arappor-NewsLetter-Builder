@@ -64,6 +64,8 @@ def _store_article(conn, item: Item, source: SourceConfig, cfg: Config, resolver
     if alt:
         if budget[0] > 0:
             budget[0] -= 1
+            if conn.in_transaction:
+                conn.commit()  # don't hold the write lock through a slow network decode
             url, status = resolver(alt)
         else:
             status = "unresolved"

@@ -224,3 +224,28 @@ def _register_period(sub):
     s.add_argument("month")
     s.add_argument("path", nargs="?")
     s.set_defaults(fn=cmd_stories)
+
+
+# ---------------------------------------------------------------- schedule
+
+def cmd_schedule(a):
+    from . import scheduler
+    cfg, _ = _ctx()
+    if a.action == "install":
+        names = scheduler.install(cfg)
+        _out("Installed: " + ", ".join(names))
+        _out(f"Scan days: {cfg.schedule.days} at {cfg.schedule.times} ({cfg.schedule.timezone}). "
+             "Logs: data/logs/scheduled-scan.log")
+    elif a.action == "remove":
+        removed = scheduler.remove()
+        _out("Removed: " + (", ".join(removed) if removed else "nothing was installed"))
+    else:
+        _out(scheduler.show())
+    return 0
+
+
+@extra
+def _register_schedule(sub):
+    s = sub.add_parser("schedule", help="install, remove or show the Windows scheduled scans")
+    s.add_argument("action", choices=["install", "remove", "show"])
+    s.set_defaults(fn=cmd_schedule)

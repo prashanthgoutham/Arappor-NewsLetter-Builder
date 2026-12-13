@@ -124,6 +124,23 @@ def test_gnews_items_resolved_once_within_budget(cfg, conn, fakes):
     assert len(calls) == 2  # already-stored Google links are not decoded again
 
 
+def test_no_write_lock_held_while_resolving_links(cfg, conn, fakes):
+    """Decoding a Google News link takes ~1.5 s; other commands must be able to use the database meanwhile."""
+    seen = []
+
+    def resolver(u):
+        seen.append(conn.in_transaction)
+        return ("https://pub.in/story-" + u[-1], "resolved")
+
+    items = [art("Arappor story " + n, "https://news.google.com/rss/articles/" + n, google_url="https://news.google.com/rss/articles/" + n,
+                 query_arappor=True, query_topics=[], canonical_status="pending") for n in "12"]
+    for i in items:
+        i.via = "gnews"
+    fakes["ok"] = items
+    scan.run_scan(_cfg(cfg, src("g", "fake_ok")), conn, PoliteClient(), until=T0, resolver=resolver, resolve_budget=5)
+    assert seen == [False, False]
+
+
 def test_secrets_redacted_in_scan_runs(cfg, conn, fakes):
     c = _cfg(cfg, src("bad", "fake_boom"))
     scan.run_scan(c, conn, PoliteClient(), until=T0)
