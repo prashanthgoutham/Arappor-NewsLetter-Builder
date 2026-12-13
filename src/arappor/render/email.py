@@ -13,7 +13,7 @@ from markupsafe import Markup
 
 from .. import issue as issue_mod
 from ..db import resolve_ref
-from ..period import month_numbers, period_items
+from ..period import articles_by_ref, month_numbers, period_items
 from ..normalize import parse_date
 from . import images
 
@@ -100,7 +100,11 @@ def _directory(conn, month, doc, strings) -> list[dict]:
     cited = _cited(doc)
     chosen = (issue_mod.load_selection(conn, month) or {}).get("directory_refs")
     groups: dict[str, list[dict]] = {}
-    for it in period_items(conn, month):
+    items = period_items(conn, month)
+    if chosen is not None:
+        have = {it["ref"] for it in items}
+        items += articles_by_ref(conn, [r for r in chosen if r not in have])
+    for it in items:
         if it["ref"] in cited or (chosen is not None and it["ref"] not in chosen):
             continue
         if it["kind"] == "social":

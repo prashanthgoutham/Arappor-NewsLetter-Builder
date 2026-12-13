@@ -299,3 +299,15 @@ def test_letterbox_bars_are_trimmed_from_thumbnails(tmp_path):
     assert images._save_jpeg(buf.getvalue(), out) == (480, 270)
     plain = io.BytesIO(); Image.new("RGB", (400, 300), (10, 10, 10)).save(plain, "JPEG")
     assert images._save_jpeg(plain.getvalue(), out) == (400, 300)  # a dark photo is not cropped away
+
+
+def test_directory_shows_editor_picks_even_if_not_keyword_relevant(world):
+    conn = world["conn"]
+    extra = add_article(conn, "Why open tenders matter", "https://www.vikatan.com/x1", "2026-11-20T10:00:00+05:30",
+                        relevant=0, publication="Vikatan")
+    sel = issue.load_selection(conn, "2026-11")
+    sel["directory_refs"] = [extra]
+    issue.save_selection(conn, "2026-11", sel)
+    issue.approve(conn, "2026-11", "selection", None, "Editor")
+    html = _render(world).html
+    assert "https://www.vikatan.com/x1" in html[html.index("<!-- section:directory -->"):]

@@ -26,20 +26,33 @@ def _bounds(month):
     return s.isoformat(), e.isoformat()
 
 
+def _article_item(r) -> dict:
+    return {"ref": f"a{r['id']}", "kind": "article", "title": r["title"], "publication": r["publication"],
+            "url": r["canonical_url"] or r["url"], "published_at": r["published_at"], "description": r["description"] or "",
+            "author": r["author"] or "", "topics": r["topics"] or "", "locations": r["locations"] or "",
+            "language": r["language"] or "en", "via": r["via"],
+            "arappor": bool(r["mentions_arappor"]) or r["source_kind"] == "arappor" or r["publication"] == "Arappor record",
+            "link_status": r["canonical_status"],
+    }
+
+
+def articles_by_ref(conn, refs) -> list[dict]:
+    """Period-style items for chosen article refs, whether or not the keyword filter marked them relevant."""
+    ids = [int(r[1:]) for r in refs if isinstance(r, str) and r.startswith("a") and r[1:].isdigit()]
+    if not ids:
+        return []
+    q = ",".join("?" * len(ids))
+    return [_article_item(r) for r in conn.execute(
+        f"select a.*, so.kind as source_kind from articles a left join sources so on so.id=a.source_id where a.id in ({q})", ids)]
+
+
 def period_items(conn, month: str) -> list[dict]:
     """Relevant articles and all social posts of the month, Arappor's own first, then by date."""
     s, e = _bounds(month)
     items: list[dict] = []
     for r in conn.execute("select a.*, so.kind as source_kind from articles a left join sources so on so.id=a.source_id "
                           "where a.relevant=1 and a.published_at>=? and a.published_at<?", (s, e)):
-        items.append({
-            "ref": f"a{r['id']}", "kind": "article", "title": r["title"], "publication": r["publication"],
-            "url": r["canonical_url"] or r["url"], "published_at": r["published_at"], "description": r["description"] or "",
-            "author": r["author"] or "", "topics": r["topics"] or "", "locations": r["locations"] or "",
-            "language": r["language"] or "en", "via": r["via"],
-            "arappor": bool(r["mentions_arappor"]) or r["source_kind"] == "arappor" or r["publication"] == "Arappor record",
-            "link_status": r["canonical_status"],
-        })
+        items.append(_article_item(r))
     for r in conn.execute("select * from social_posts where published_at>=? and published_at<?", (s, e)):
         eng = json.loads(r["engagement"] or "{}")
         items.append({
