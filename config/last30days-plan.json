@@ -1,0 +1,39 @@
+{
+  "intent": "factual",
+  "freshness_mode": "balanced_recent",
+  "cluster_mode": "none",
+  "subqueries": [
+    {
+      "label": "primary",
+      "search_query": "arappor iyakkam",
+      "ranking_query": "What has Arappor Iyakkam, the Chennai anti-corruption movement, been doing and saying recently, and how are people reacting?",
+      "sources": [
+        "reddit",
+        "x",
+        "youtube",
+        "instagram"
+      ],
+      "weight": 0.5882352941176471
+    },
+    {
+      "label": "convenor",
+      "search_query": "jayaram venkatesan arappor",
+      "ranking_query": "What has Jayaram Venkatesan, convenor of Arappor Iyakkam, said or done recently?",
+      "sources": [
+        "x",
+        "youtube",
+        "reddit"
+      ],
+      "weight": 0.4117647058823529
+    },
+    {
+      "label": "supplemental-related",
+      "search_query": "jayaramarappor",
+      "ranking_query": "What has Arappor Iyakkam, the Chennai anti-corruption movement, been doing and saying recently, and how are people reacting?",
+      "sources": [
+        "x"
+      ],
+      "weight": 0.3
+    }
+  ]
+}

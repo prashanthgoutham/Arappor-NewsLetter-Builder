@@ -61,7 +61,7 @@ sources:
   - {id: youtube-arappor, name: "YouTube – Arappor Iyakkam", kind: social, mechanism: youtube_rss, platform: youtube,
      account: Arappor, filter: none, fetch_pages: false, params: {channel_id: UCqZF1FGOuwgWANoIIof8Ohg}}
   - {id: last30days-x, name: "X – @Arappor (via last30days)", kind: social, mechanism: last30days, platform: x,
-     account: Arappor, filter: none, fetch_pages: false, params: {topic: "Arappor Iyakkam", x_handle: Arappor, plan: config/last30days-plan.json}}
+     account: Arappor, filter: none, fetch_pages: false, params: {topic: "Arappor Iyakkam", x_handle: Arappor, plan: config/last30days-plan.json, official: [Arappor, JayaramArappor]}}
   - {id: meta-facebook, name: "Facebook – facebook.com/Arappor", kind: social, mechanism: meta_facebook, platform: facebook,
      account: Arappor, filter: none, fetch_pages: false}
   - {id: meta-instagram, name: "Instagram – @arapporiyakkam", kind: social, mechanism: meta_instagram, platform: instagram,

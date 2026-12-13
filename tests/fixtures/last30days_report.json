@@ -1,0 +1,578 @@
+{
+ "schema": "last30days-report-cache/v2",
+ "reports": [
+  {
+   "report": {
+    "topic": "Arappor Iyakkam",
+    "range_from": "2026-11-07",
+    "range_to": "2026-12-07",
+    "items_by_source": {
+     "instagram": [],
+     "x": [
+      {
+       "item_id": "X5",
+       "source": "x",
+       "title": "ஊழலை ஒழிக்க ஒன்றிணைவோம்! \nதொட விட மாட்டோம்! தொட்டால் விட மாட்டோம் !  \n\nவருகிற ஞாயிற்றுக்கிழமை அறப்போர் அலுவலகத்தில் என்ன நடக்க போகிறது ? \nபா",
+       "body": "ஊழலை ஒழிக்க ஒன்றிணைவோம்! \nதொட விட மாட்டோம்! தொட்டால் விட மாட்டோம் !  \n\nவருகிற ஞாயிற்றுக்கிழமை அறப்போர் அலுவலகத்தில் என்ன நடக்க போகிறது ? \nபாருங்கள் இந்த வீடியோவை !  \n\nDate: 29/11/2026, Sunday \nTime: 10.30 Am - 1 Pm \nVenue: Arappor Iyakkam office, Nungambakkam Registration link: https://t.co/bJhyvSTIr3",
+       "url": "https://x.com/Arappor/status/2126338703639667069",
+       "author": "Arappor",
+       "published_at": "2026-11-27",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 692,
+        "reposts": 279,
+        "replies": 16
+       },
+       "relevance_hint": 0.99,
+       "why_relevant": "",
+       "snippet": "ஊழலை ஒழிக்க ஒன்றிணைவோம்! தொட விட மாட்டோம்! தொட்டால் விட மாட்டோம் ! வருகிற ஞாயிற்றுக்கிழமை அறப்போர் அலுவலகத்தில் என்ன நடக்க போகிறது ? பாருங்கள் இந்த வீடியோவை ! Date: 29/11/2026, Sunday Time: 10.30 Am - 1 Pm Venue: Arappor Iyakkam office, Nungambakkam Registration link: https://t.co/bJhyvSTIr3",
+       "metadata": {},
+       "local_relevance": 0.18,
+       "freshness": 62,
+       "engagement_score": 59,
+       "source_quality": 0.68,
+       "local_rank_score": 0.331
+      },
+      {
+       "item_id": "X9",
+       "source": "x",
+       "title": "Arappor Iyakkam launches a public signature campaign demanding open e-tenders for all government contracts above ₹1 lakh and withdrawal of t",
+       "body": "Arappor Iyakkam launches a public signature campaign demanding open e-tenders for all government contracts above ₹1 lakh and withdrawal of the Finance Secretary’s circular that weakens transparency.\n\nJoin the campaign: https://t.co/Sd0wHkA010 https://t.co/J7cYJYFIbA",
+       "url": "https://x.com/Sathish_ernesto/status/2126935677724197137",
+       "author": "Sathish_ernesto",
+       "published_at": "2026-11-29",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 7,
+        "reposts": 2,
+        "replies": 0
+       },
+       "relevance_hint": 0.99,
+       "why_relevant": "",
+       "snippet": "Arappor Iyakkam launches a public signature campaign demanding open e-tenders for all government contracts above ₹1 lakh and withdrawal of the Finance Secretary’s circular that weakens transparency. Join the campaign: https://t.co/Sd0wHkA010 https://t.co/J7cYJYFIbA",
+       "metadata": {},
+       "local_relevance": 0.18,
+       "freshness": 68,
+       "engagement_score": 15,
+       "source_quality": 0.68,
+       "local_rank_score": 0.30200000000000005
+      },
+      {
+       "item_id": "X4",
+       "source": "x",
+       "title": "Arappor Iyakkam launches a public campaign on Nov 29, demanding online Open Tenders for all Tamil Nadu government contracts above ₹1 lakh an",
+       "body": "Arappor Iyakkam launches a public campaign on Nov 29, demanding online Open Tenders for all Tamil Nadu government contracts above ₹1 lakh and withdrawal of the circular allowing quotations for works below ₹50 lakh.. https://t.co/EWGK2RKVQb",
+       "url": "https://x.com/Sathish_ernesto/status/2126573387975991501",
+       "author": "Sathish_ernesto",
+       "published_at": "2026-11-28",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 0
+       },
+       "relevance_hint": 0.99,
+       "why_relevant": "",
+       "snippet": "Arappor Iyakkam launches a public campaign on Nov 29, demanding online Open Tenders for all Tamil Nadu government contracts above ₹1 lakh and withdrawal of the circular allowing quotations for works below ₹50 lakh.. https://t.co/EWGK2RKVQb",
+       "metadata": {},
+       "local_relevance": 0.18,
+       "freshness": 66,
+       "engagement_score": 7,
+       "source_quality": 0.68,
+       "local_rank_score": 0.28900000000000003
+      },
+      {
+       "item_id": "X1",
+       "source": "x",
+       "title": "Ask CM Vijay to walk the talk now!\n\nWhat are the 3 different types of offline tenders and how they are manipulated?\n\nSign the petition seeki",
+       "body": "Ask CM Vijay to walk the talk now!\n\nWhat are the 3 different types of offline tenders and how they are manipulated?\n\nSign the petition seeking CM Vijay to make all tenders above Rs 1 lakh open and online!\nhttps://t.co/XHFVDshzhi https://t.co/HNyl6iRTfb",
+       "url": "https://x.com/JayaramArappor/status/2129940441579786262",
+       "author": "JayaramArappor",
+       "published_at": "2026-12-07",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 130,
+        "reposts": 46,
+        "replies": 0
+       },
+       "relevance_hint": 0.0,
+       "why_relevant": "",
+       "snippet": "Ask CM Vijay to walk the talk now! What are the 3 different types of offline tenders and how they are manipulated? Sign the petition seeking CM Vijay to make all tenders above Rs 1 lakh open and online! https://t.co/XHFVDshzhi https://t.co/HNyl6iRTfb",
+       "metadata": {},
+       "local_relevance": 0.0,
+       "freshness": 90,
+       "engagement_score": 40,
+       "source_quality": 0.68,
+       "local_rank_score": 0.265
+      },
+      {
+       "item_id": "X22",
+       "source": "x",
+       "title": "Key recommendations from the Arappor Iyakkam letter:\n\n1. Immediately withdraw Finance Secretary circular (12.11.2026) allowing quotation met",
+       "body": "Key recommendations from the Arappor Iyakkam letter:\n\n1. Immediately withdraw Finance Secretary circular (12.11.2026) allowing quotation method for procurements under ₹25 lakh (₹50 lakh for construction).\n\n2. Amend TN Transparency in Tenders Act/rules to mandate end-to-end open e-tenders for all contracts above ₹1 lakh.\n\n3. For urgent works: Use existing shorter windows (with written higher approval) or 1-day to 1-week open e-tenders; natural calamities need no tender (Sec 16).\n\n4. Optionally al",
+       "url": "https://x.com/grok/status/2125198744085778559",
+       "author": "grok",
+       "published_at": "2026-11-24",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 1
+       },
+       "relevance_hint": 0.99,
+       "why_relevant": "",
+       "snippet": "Key recommendations from the Arappor Iyakkam letter: 1. Immediately withdraw Finance Secretary circular (12.11.2026) allowing quotation method for procurements under ₹25 lakh (₹50 lakh for construction). 2. Amend TN Transparency in Tenders Act/rules to mandate end-to-end open e-tenders for all contracts above ₹1 lakh. 3. For urgent works: Use existing shorter windows (with written higher approval) or 1-day to 1-week open e-tenders; natural calamities need no tender (Sec 16). 4. Optionally al",
+       "metadata": {},
+       "local_relevance": 0.18,
+       "freshness": 54,
+       "engagement_score": 5,
+       "source_quality": 0.68,
+       "local_rank_score": 0.257
+      },
+      {
+       "item_id": "X6",
+       "source": "x",
+       "title": "அரசு போக்குவரத்துத் துறையில், பயணவழி உணவகங்களுக்கான (Wayside Motel) புதிய E-Tender:\n\nபல ஆண்டுகளாக பெட்டி ஒப்பந்த முறையில் (Box Tender) பயணவழ",
+       "body": "அரசு போக்குவரத்துத் துறையில், பயணவழி உணவகங்களுக்கான (Wayside Motel) புதிய E-Tender:\n\nபல ஆண்டுகளாக பெட்டி ஒப்பந்த முறையில் (Box Tender) பயணவழி உணவக (Wayside Motel) நடைபெற்றது. தற்போது மின்னணு ஒப்பந்தப்புள்ளி முறைக்கு (e-Tender) மாற்றப்பட்டுள்ளது. Box டெண்டராக போடும் போது ஒப்பந்த படிவம், ரூ1000/- என்றாலும், அந்த படிவம் சுமார் ரூ1,00,000/- கொடுத்து பெற்றிருக்கின்றனர். \n\nஅத்துடன், வழித்தடங்களுக்கு ஏற்ப விலை புள்ளிகளை இடைத்தரகர்கள் கூறுவதை தான் போடமுடியும். தகுதியான நபர்களாக இருந்தும் ஒப்பந்த படிவத்த",
+       "url": "https://x.com/Arappor/status/2128134461137334642",
+       "author": "Arappor",
+       "published_at": "2026-12-02",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 1485,
+        "reposts": 491,
+        "replies": 27
+       },
+       "relevance_hint": 0.0,
+       "why_relevant": "",
+       "snippet": "அரசு போக்குவரத்துத் துறையில், பயணவழி உணவகங்களுக்கான (Wayside Motel) புதிய E-Tender: பல ஆண்டுகளாக பெட்டி ஒப்பந்த முறையில் (Box Tender) பயணவழி உணவக (Wayside Motel) நடைபெற்றது. தற்போது மின்னணு ஒப்பந்தப்புள்ளி முறைக்கு (e-Tender) மாற்றப்பட்டுள்ளது. Box டெண்டராக போடும் போது ஒப்பந்த படிவம், ரூ1000/- என்றாலும், அந்த படிவம் சுமார் ரூ1,00,000/- கொடுத்து பெற்றிருக்கின்றனர். அத்துடன், வழித்தடங்களுக்கு ஏற்ப விலை புள்ளிகளை இடைத்தரகர்கள் கூறுவதை தான் போடமுடியும். தகுதியான நபர்களாக இருந்தும் ஒப்பந்த படிவத்த",
+       "metadata": {},
+       "local_relevance": 0.0,
+       "freshness": 76,
+       "engagement_score": 66,
+       "source_quality": 0.68,
+       "local_rank_score": 0.256
+      },
+      {
+       "item_id": "X2",
+       "source": "x",
+       "title": "டிசம்பர் 4 ஆம் தேதிக்குள் லஞ்ச ஒழிப்பு துறை குற்றப்பத்திரிகையை தாக்கல் செய்து அது குறித்து உயர்நீதிமன்றத்த்தில் அவர்கள் தெரிவித்து இருக்க வே",
+       "body": "டிசம்பர் 4 ஆம் தேதிக்குள் லஞ்ச ஒழிப்பு துறை குற்றப்பத்திரிகையை தாக்கல் செய்து அது குறித்து உயர்நீதிமன்றத்த்தில் அவர்கள் தெரிவித்து இருக்க வேண்டும். செய்தார்களா ? அப்படி செய்யவில்லை என்றால் IAS அதிகாரிகள் போட்ட மனு விசாரணைக்கு வரட்டும் என்று காத்து இருக்க்கிறார்களா ? அவர்களை அப்படி காத்திருக்க யார் சொல்லி இருக்கிறார்கள் ?\n\nஇன்னும் எத்தனை காலம் தான் ஏமாற்றுவார் நம் நாட்டிலே ?\n\nஅறப்போர் தொடரும் !",
+       "url": "https://x.com/JayaramArappor/status/2129180301230526734",
+       "author": "JayaramArappor",
+       "published_at": "2026-12-05",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 170,
+        "reposts": 66,
+        "replies": 5
+       },
+       "relevance_hint": 0.0,
+       "why_relevant": "",
+       "snippet": "டிசம்பர் 4 ஆம் தேதிக்குள் லஞ்ச ஒழிப்பு துறை குற்றப்பத்திரிகையை தாக்கல் செய்து அது குறித்து உயர்நீதிமன்றத்த்தில் அவர்கள் தெரிவித்து இருக்க வேண்டும். செய்தார்களா ? அப்படி செய்யவில்லை என்றால் IAS அதிகாரிகள் போட்ட மனு விசாரணைக்கு வரட்டும் என்று காத்து இருக்க்கிறார்களா ? அவர்களை அப்படி காத்திருக்க யார் சொல்லி இருக்கிறார்கள் ? இன்னும் எத்தனை காலம் தான் ஏமாற்றுவார் நம் நாட்டிலே ? அறப்போர் தொடரும் !",
+       "metadata": {},
+       "local_relevance": 0.0,
+       "freshness": 84,
+       "engagement_score": 45,
+       "source_quality": 0.68,
+       "local_rank_score": 0.255
+      },
+      {
+       "item_id": "X3",
+       "source": "x",
+       "title": "தனியார் கல்வியியல் கல்லூரிகளுக்கு கடிவாளம் போடும் புதிய நடைமுறை என்ன?\n\nஅறப்போர் இயக்கம், RTI மூலம் பெறப்பட்ட ஆவணங்களின் அடிப்படையில், இணைவு",
+       "body": "தனியார் கல்வியியல் கல்லூரிகளுக்கு கடிவாளம் போடும் புதிய நடைமுறை என்ன?\n\nஅறப்போர் இயக்கம், RTI மூலம் பெறப்பட்ட ஆவணங்களின் அடிப்படையில், இணைவு ஆய்வுகளில் உள்ள - பேராசிரியர்கள் மோசடி, ஆய்வு மேற்கொள்ளாமலே அங்கீகாரம், ஒரே நாளில் நடைபெற்ற மோசடியான ஆய்வு போன்ற பல்வேறு மோசடிகளை சுட்டிக்காட்டி அறப்போர் இயக்கம் 01.10.2026 அன்று அரசிடம் புகார் அளித்திருந்தது.\n\nஅதன் தொடர்ச்சியாக 26.10.2026 அன்று பல்கலைக்கழகத்தின் பதிவாளர் திரு.K.இராஜசேகரன் நீக்கப்பட்டு புதிய பதிவாளர் நியமிக்கப்பட்டார்.\n\nதற்போது தமிழ்நாடு ஆசி",
+       "url": "https://x.com/Arappor/status/2129169258320183742",
+       "author": "Arappor",
+       "published_at": "2026-12-05",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 161,
+        "reposts": 59,
+        "replies": 3
+       },
+       "relevance_hint": 0.0,
+       "why_relevant": "",
+       "snippet": "தனியார் கல்வியியல் கல்லூரிகளுக்கு கடிவாளம் போடும் புதிய நடைமுறை என்ன? அறப்போர் இயக்கம், RTI மூலம் பெறப்பட்ட ஆவணங்களின் அடிப்படையில், இணைவு ஆய்வுகளில் உள்ள - பேராசிரியர்கள் மோசடி, ஆய்வு மேற்கொள்ளாமலே அங்கீகாரம், ஒரே நாளில் நடைபெற்ற மோசடியான ஆய்வு போன்ற பல்வேறு மோசடிகளை சுட்டிக்காட்டி அறப்போர் இயக்கம் 01.10.2026 அன்று அரசிடம் புகார் அளித்திருந்தது. அதன் தொடர்ச்சியாக 26.10.2026 அன்று பல்கலைக்கழகத்தின் பதிவாளர் திரு.K.இராஜசேகரன் நீக்கப்பட்டு புதிய பதிவாளர் நியமிக்கப்பட்டார். தற்போது தமிழ்நாடு ஆசி",
+       "metadata": {},
+       "local_relevance": 0.0,
+       "freshness": 84,
+       "engagement_score": 44,
+       "source_quality": 0.68,
+       "local_rank_score": 0.254
+      },
+      {
+       "item_id": "X4",
+       "source": "x",
+       "title": "Offline Tender ! TVK Blunder!\n\nஒரு லட்சத்திற்கு மேல் இருக்கக்கூடிய அனைத்து ஒப்பந்தங்களும் இணையதள மற்றும் open tender களாகப் போடப்பட வேண்டும்",
+       "body": "Offline Tender ! TVK Blunder!\n\nஒரு லட்சத்திற்கு மேல் இருக்கக்கூடிய அனைத்து ஒப்பந்தங்களும் இணையதள மற்றும் open tender களாகப் போடப்பட வேண்டும். இந்த மக்கள் பிரச்சாரத்தில் நீங்களும் பங்கெடுக்கலாம். உங்கள் ஒவ்வொருவரின் கையெழுத்தும் மிகவும் முக்கியமானது. தமிழ்நாடு அரசு உடனடியாக இதற்கான சட்டத் திருத்தங்களை மேற்கொள்ள, உங்கள் கையெழுத்தைக் கீழ்க்கண்ட link-இல் செலுத்தவும்.\nhttps://t.co/3biLQJ3pld\n@CMOTamilnadu",
+       "url": "https://x.com/Arappor/status/2128459660948869415",
+       "author": "Arappor",
+       "published_at": "2026-12-03",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 284,
+        "reposts": 118,
+        "replies": 7
+       },
+       "relevance_hint": 0.0,
+       "why_relevant": "",
+       "snippet": "Offline Tender ! TVK Blunder! ஒரு லட்சத்திற்கு மேல் இருக்கக்கூடிய அனைத்து ஒப்பந்தங்களும் இணையதள மற்றும் open tender களாகப் போடப்பட வேண்டும். இந்த மக்கள் பிரச்சாரத்தில் நீங்களும் பங்கெடுக்கலாம். உங்கள் ஒவ்வொருவரின் கையெழுத்தும் மிகவும் முக்கியமானது. தமிழ்நாடு அரசு உடனடியாக இதற்கான சட்டத் திருத்தங்களை மேற்கொள்ள, உங்கள் கையெழுத்தைக் கீழ்க்கண்ட link-இல் செலுத்தவும். https://t.co/3biLQJ3pld @CMOTamilnadu",
+       "metadata": {},
+       "local_relevance": 0.0,
+       "freshness": 78,
+       "engagement_score": 50,
+       "source_quality": 0.68,
+       "local_rank_score": 0.245
+      },
+      {
+       "item_id": "X7",
+       "source": "x",
+       "title": "நூற்றுக்கணக்கான கோடி ஜெயகாந்தன் IAS குவாரி ஊழல் செய்தது எப்படி??   \n\nஅறப்போர் புகாரில் ஜெயகாந்தன் ஆணைகள் தள்ளுபடி.   \n\nஜெயகாந்தன் IAS சிறையி",
+       "body": "நூற்றுக்கணக்கான கோடி ஜெயகாந்தன் IAS குவாரி ஊழல் செய்தது எப்படி??   \n\nஅறப்போர் புகாரில் ஜெயகாந்தன் ஆணைகள் தள்ளுபடி.   \n\nஜெயகாந்தன் IAS சிறையில் தள்ளப்படுவாரா? https://t.co/4x73jLKBbl",
+       "url": "https://x.com/Arappor/status/2127780015551197449",
+       "author": "Arappor",
+       "published_at": "2026-12-01",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 411,
+        "reposts": 187,
+        "replies": 5
+       },
+       "relevance_hint": 0.0,
+       "why_relevant": "",
+       "snippet": "நூற்றுக்கணக்கான கோடி ஜெயகாந்தன் IAS குவாரி ஊழல் செய்தது எப்படி?? அறப்போர் புகாரில் ஜெயகாந்தன் ஆணைகள் தள்ளுபடி. ஜெயகாந்தன் IAS சிறையில் தள்ளப்படுவாரா? https://t.co/4x73jLKBbl",
+       "metadata": {},
+       "local_relevance": 0.0,
+       "freshness": 74,
+       "engagement_score": 53,
+       "source_quality": 0.68,
+       "local_rank_score": 0.238
+      },
+      {
+       "item_id": "X8",
+       "source": "x",
+       "title": "நடைபெற உள்ள டெண்டர் பணிகள் தொடர்பாக ஒப்பந்ததாரர்கள் எல்லாம் கூட்டாக சேர்ந்து எப்படி முடிவு செய்ய முடியும்? அப்படி என்ன முக்கிய முடிவுகள் நேற",
+       "body": "நடைபெற உள்ள டெண்டர் பணிகள் தொடர்பாக ஒப்பந்ததாரர்கள் எல்லாம் கூட்டாக சேர்ந்து எப்படி முடிவு செய்ய முடியும்? அப்படி என்ன முக்கிய முடிவுகள் நேற்றைய தினம் எடுத்தீர்கள் என்பதை தெரிந்து கொள்ளலாமா ?\n\nஅடுத்த நாலரை அல்லது ஏழரை நாட்களுக்குள் மக்களுக்கு தெரிவிப்பீர்களா ??\n\nஉங்கள் துறை டெண்டர்கள் குறித்து அவர்கள் என்ன முக்கிய முடிவுகள் எடுத்தார்கள் ? உங்களுக்கு தெரியுமா?? @AadhavArjuna",
+       "url": "https://x.com/Arappor/status/2127642061679780019",
+       "author": "Arappor",
+       "published_at": "2026-12-01",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 93,
+        "reposts": 39,
+        "replies": 6
+       },
+       "relevance_hint": 0.0,
+       "why_relevant": "",
+       "snippet": "நடைபெற உள்ள டெண்டர் பணிகள் தொடர்பாக ஒப்பந்ததாரர்கள் எல்லாம் கூட்டாக சேர்ந்து எப்படி முடிவு செய்ய முடியும்? அப்படி என்ன முக்கிய முடிவுகள் நேற்றைய தினம் எடுத்தீர்கள் என்பதை தெரிந்து கொள்ளலாமா ? அடுத்த நாலரை அல்லது ஏழரை நாட்களுக்குள் மக்களுக்கு தெரிவிப்பீர்களா ?? உங்கள் துறை டெண்டர்கள் குறித்து அவர்கள் என்ன முக்கிய முடிவுகள் எடுத்தார்கள் ? உங்களுக்கு தெரியுமா?? @AadhavArjuna",
+       "metadata": {},
+       "local_relevance": 0.0,
+       "freshness": 74,
+       "engagement_score": 40,
+       "source_quality": 0.68,
+       "local_rank_score": 0.225
+      },
+      {
+       "item_id": "X5",
+       "source": "x",
+       "title": "இதுபோல அனைத்து துறைகளிலும் இணையதள ஓபன் டெண்டர்கள் போட அரசை கேட்போம் . உடனடியாக கையெழுத்து மூலம் வெளிப்படைத் தன்மைக்கு துணை நில்லுங்கள். ஊழல்",
+       "body": "இதுபோல அனைத்து துறைகளிலும் இணையதள ஓபன் டெண்டர்கள் போட அரசை கேட்போம் . உடனடியாக கையெழுத்து மூலம் வெளிப்படைத் தன்மைக்கு துணை நில்லுங்கள். ஊழல்வாதிகள் விரும்பும் பாக்ஸ் டெண்டர் , Quotation முறையோ பயன்படுத்தக் கூடாது என்றும் நிதித்துறை செயலரின் சுற்றறிக்கையை திரும்பப் பெற கேட்போம்\nhttps://t.co/3biLQJ3pld",
+       "url": "https://x.com/Arappor/status/2128166603951096204",
+       "author": "Arappor",
+       "published_at": "2026-12-02",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 39,
+        "reposts": 9,
+        "replies": 1
+       },
+       "relevance_hint": 0.0,
+       "why_relevant": "",
+       "snippet": "இதுபோல அனைத்து துறைகளிலும் இணையதள ஓபன் டெண்டர்கள் போட அரசை கேட்போம் . உடனடியாக கையெழுத்து மூலம் வெளிப்படைத் தன்மைக்கு துணை நில்லுங்கள். ஊழல்வாதிகள் விரும்பும் பாக்ஸ் டெண்டர் , Quotation முறையோ பயன்படுத்தக் கூடாது என்றும் நிதித்துறை செயலரின் சுற்றறிக்கையை திரும்பப் பெற கேட்போம் https://t.co/3biLQJ3pld",
+       "metadata": {},
+       "local_relevance": 0.0,
+       "freshness": 76,
+       "engagement_score": 29,
+       "source_quality": 0.68,
+       "local_rank_score": 0.219
+      },
+      {
+       "item_id": "X10",
+       "source": "x",
+       "title": "அறப்போர் மற்றும் அமலாக்கத்துறை புகார்களில் துரைமுருகன் மீது FIR . FIR சொல்வது என்ன ? இப்படி ஒரு மாபியா துறையா ? ராமச்சந்திரன், ரெத்தினம், கர",
+       "body": "அறப்போர் மற்றும் அமலாக்கத்துறை புகார்களில் துரைமுருகன் மீது FIR . FIR சொல்வது என்ன ? இப்படி ஒரு மாபியா துறையா ? ராமச்சந்திரன், ரெத்தினம், கரிகாலன் என்னும் SR குரூப் செய்த அடாவடி என்ன ?  4 மணல் குவாரிகளிலேயே ரூ 1427 கோடி ஊழலா ? அப்பொழுது 28 குவாரிகளில் ? பாருங்கள் இந்த வீடியோவை!\n\nTo volunteer with Arappor, register here\nhttps://t.co/cU8b2JNFWn\n\nTo donate to Arappor, click here\nhttps://t.co/dn4XofCF7N",
+       "url": "https://x.com/Arappor/status/2123435796875415663",
+       "author": "Arappor",
+       "published_at": "2026-11-19",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 264,
+        "reposts": 100,
+        "replies": 3
+       },
+       "relevance_hint": 0.37,
+       "why_relevant": "",
+       "snippet": "அறப்போர் மற்றும் அமலாக்கத்துறை புகார்களில் துரைமுருகன் மீது FIR . FIR சொல்வது என்ன ? இப்படி ஒரு மாபியா துறையா ? ராமச்சந்திரன், ரெத்தினம், கரிகாலன் என்னும் SR குரூப் செய்த அடாவடி என்ன ? 4 மணல் குவாரிகளிலேயே ரூ 1427 கோடி ஊழலா ? அப்பொழுது 28 குவாரிகளில் ? பாருங்கள் இந்த வீடியோவை! To volunteer with Arappor, register here https://t.co/cU8b2JNFWn To donate to Arappor, click here https://t.co/dn4XofCF7N",
+       "metadata": {},
+       "local_relevance": 0.08,
+       "freshness": 42,
+       "engagement_score": 48,
+       "source_quality": 0.68,
+       "local_rank_score": 0.20500000000000002
+      },
+      {
+       "item_id": "X7",
+       "source": "x",
+       "title": "Arappor Iyakkam is hiring a volunteer engagement coordinator. Do share with your friends and others who may be interested. Send the resume t",
+       "body": "Arappor Iyakkam is hiring a volunteer engagement coordinator. Do share with your friends and others who may be interested. Send the resume to contact@arappor.org or whatsapp 7200020099 https://t.co/uw6EyBQ1XO",
+       "url": "https://x.com/JayaramArappor/status/2120048954784317933",
+       "author": "JayaramArappor",
+       "published_at": "2026-11-10",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 44,
+        "reposts": 19,
+        "replies": 1
+       },
+       "relevance_hint": 0.99,
+       "why_relevant": "",
+       "snippet": "Arappor Iyakkam is hiring a volunteer engagement coordinator. Do share with your friends and others who may be interested. Send the resume to contact@arappor.org or whatsapp 7200020099 https://t.co/uw6EyBQ1XO",
+       "metadata": {},
+       "local_relevance": 0.18,
+       "freshness": 17,
+       "engagement_score": 32,
+       "source_quality": 0.68,
+       "local_rank_score": 0.1915
+      },
+      {
+       "item_id": "X24",
+       "source": "x",
+       "title": "முன்னாள் அமைச்சர் வேலுமணி, 2 IAS அதிகாரிகள், பொறியாளர்கள் மற்றும் வேலுமணிக்கு நெருக்கமான நிறுவனங்கள் மீது 98 கோடி சென்னை கோவை மாநகராட்சி ஊழல",
+       "body": "முன்னாள் அமைச்சர் வேலுமணி, 2 IAS அதிகாரிகள், பொறியாளர்கள் மற்றும் வேலுமணிக்கு நெருக்கமான நிறுவனங்கள் மீது 98 கோடி சென்னை கோவை மாநகராட்சி ஊழல் வழக்கில் குற்றப்பத்திரிக்கை தயார். இந்த நிலைக்கு வர நாம் மேற்கொண்ட முயற்சிகள் என்ன ? நாம் தொடுத்த இந்த ஒரு வழக்கின் விளைவாக நாம் சந்தித்த 32 வழக்குகள் என்ன ? வீடியோவில் அனைத்தும்!\n\nநம்முடன் தொடர்ந்து பயணிக்கும் அனைத்து தன்னார்வலர்களுக்கும் ஆதரவாளர்களுக்கும் நன்றி!\n\nTo volunteer with Arappor, register here\nhttps://t.co/cU8b2JNFWn\n\nTo donate to Arappor, clic",
+       "url": "https://x.com/Arappor/status/2121083521641095527",
+       "author": "Arappor",
+       "published_at": "2026-11-13",
+       "date_confidence": "high",
+       "engagement": {
+        "likes": 147,
+        "reposts": 53,
+        "replies": 5
+       },
+       "relevance_hint": 0.37,
+       "why_relevant": "",
+       "snippet": "முன்னாள் அமைச்சர் வேலுமணி, 2 IAS அதிகாரிகள், பொறியாளர்கள் மற்றும் வேலுமணிக்கு நெருக்கமான நிறுவனங்கள் மீது 98 கோடி சென்னை கோவை மாநகராட்சி ஊழல் வழக்கில் குற்றப்பத்திரிக்கை தயார். இந்த நிலைக்கு வர நாம் மேற்கொண்ட முயற்சிகள் என்ன ? நாம் தொடுத்த இந்த ஒரு வழக்கின் விளைவாக நாம் சந்தித்த 32 வழக்குகள் என்ன ? வீடியோவில் அனைத்தும்! நம்முடன் தொடர்ந்து பயணிக்கும் அனைத்து தன்னார்வலர்களுக்கும் ஆதரவாளர்களுக்கும் நன்றி! To volunteer with Arappor, register here https://t.co/cU8b2JNFWn To donate to Arappor, clic",
+       "metadata": {},
+       "local_relevance": 0.08,
+       "freshness": 25,
+       "engagement_score": 44,
+       "source_quality": 0.68,
+       "local_rank_score": 0.1585
+      }
+     ],
+     "podcasts": [
+      {
+       "item_id": "ZaB7R6KE8gU",
+       "source": "podcasts",
+       "title": "DMK ஊழலுக்கு 😡 CM விஜய் வைக்கப்போகும் Checkmate? | Arappor Iyakkam Jayaraman",
+       "body": "DMK ஊழலுக்கு 😡 CM விஜய் வைக்கப்போகும் Checkmate? | Arappor Iyakkam Jayaraman\nDMK ஊழலுக்கு 😡 CM விஜய் வைக்கப்போகும் Checkmate? | Arappor Iyakkam Jayaraman | CP Nawin | Times of Republic In this exclusive podcast interview, anti-corruption activist Arappor Jayaraman discusses key governance issues, systemic...\nDMK ஊழலுக்கு 😡 CM விஜய் வைக்கப்போகும் Checkmate? | Arappor Iyakkam Jayaraman | CP Nawin | Times of Republic\n\nIn this exclusive podcast interview, anti-corruption activist Arappor Jayaraman discusses key governance issues, systemic challenges, and ongoing legal battles in Tamil Nadu. He shares his perspective on a recent circular regarding limited and box tender systems for projects under ₹50 lakhs and examines how bureaucratic structures operate behind the scenes. The conversation explores the dynamics between political leaders and administrative officials, questioning how accountability can be strengthened under the current TVK administration. Jayaraman also addresses environmental concerns surrounding waste dumping in the Perungudi Pallikaranai marshland and discusses potential measures to protect the ecosystem. Furthermore, he reflects on the long-standing ₹98 crore Chennai and Coimbatore corporation tender case, outlining the delays faced during previous DMK and AIADMK tenures. He explains the progress made after Arappor Iyakkam’s eight-year legal pursuit and what these developments mean for public transparency. Finally, the discussion looks ahead to the upcoming December 4 special court proceedings, where key case details and evidence are scheduled to be presented. Then this video is for informational purposes only.\n\n#tamilnadueconomy  #cmvijay #corruption #politicaldebate  #tvk #dmk  #tamilnews  #breakingnews  #politicalanalysis #financialcrisis  #politicalpodcast #time",
+       "url": "https://www.youtube.com/watch?v=ZaB7R6KE8gU",
+       "author": "Times of Republic | தமிழ்",
+       "published_at": "2026-11-23",
+       "date_confidence": "high",
+       "engagement": {
+        "views": 14232,
+        "likes": 212,
+        "comments": 13
+       },
+       "relevance_hint": 0.99,
+       "why_relevant": "Podcast: Times of Republic | தமிழ் - DMK ஊழலுக்கு 😡 CM விஜய் வைக்கப்போகும் Checkmate? | Arappor I",
+       "snippet": "DMK ஊழலுக்கு 😡 CM விஜய் வைக்கப்போகும் Checkmate? | Arappor Iyakkam Jayaraman | CP Nawin | Times of Republic In this exclusive podcast interview, anti-corruption activist Arappor Jayaraman discusses key governance issues, systemic...",
+       "metadata": {
+        "video_id": "ZaB7R6KE8gU",
+        "duration_seconds": 2210,
+        "top_comments": []
+       },
+       "local_relevance": 0.34,
+       "freshness": 52,
+       "engagement_score": 45,
+       "source_quality": 0.88,
+       "local_rank_score": 0.396
+      },
+      {
+       "item_id": "G35Wot1zcCE",
+       "source": "podcasts",
+       "title": "CM விஜய் கவனிப்பாரா? ₹1 லட்சம் TENDER பின்னணியில் பித்தலாட்டமா?  Arappor Iyakkam Jayaraman EXCLUSIVE",
+       "body": "CM விஜய் கவனிப்பாரா? ₹1 லட்சம் TENDER பின்னணியில் பித்தலாட்டமா?  Arappor Iyakkam Jayaraman EXCLUSIVE\nCM விஜய் கவனிப்பாரா? ₹1 லட்சம் TENDER பின்னணியில் பித்தலாட்டமா? | Arappor Iyakkam Jayaraman EXCLUSIVE | CP Nawin | Times of Republic In this exclusive podcast, Arappor Iyakkam's Jayaraman discusses important questions about the Tamil Nadu...\nCM விஜய் கவனிப்பாரா? ₹1 லட்சம் TENDER பின்னணியில் பித்தலாட்டமா? |  Arappor Iyakkam Jayaraman EXCLUSIVE | CP Nawin | Times of Republic\n\nIn this exclusive podcast, Arappor Iyakkam's Jayaraman discusses important questions about the Tamil Nadu government's tender system. | Times of Republic Why is an open e-tender process important for government contracts above ₹1 lakh? What are the concerns surrounding the current tender practices? He explains why transparency and accountability are necessary when public money is involved. He also shares his views on the changes expected from the CM Vijay government. Will CM Vijay look into these concerns and take action? We discuss the questions, challenges and possible impact of the tender system on public funds. Watch this exclusive conversation to hear Jayaraman's views and understand the issue in detail. Then this video is for informational purposes only.\n\n#tamilnadueconomy  #cmvijay #corruption #politicaldebate  #tvk #dmk  #tamilnews  #breakingnews  #politicalanalysis #financialcrisis  #politicalpodcast #timesofrepublic #dmk #politicaldebate #cpnawin #arapporiyakkam #cmvijay #cmjosephvijay #tnpolitics #thirumavalavan #expose #arapporiyakkam #arapporjayaraman #vck #cmvijay #corruption #politicaldebate #ebwhitepaper #mkstalin #evvelu #senthilbalaji #evvelu #sandrobbery #dmkcorruption #knnehru #gillisarath #tvksarath #governmenttender #tvk #cmjosephvijay",
+       "url": "https://www.youtube.com/watch?v=G35Wot1zcCE",
+       "author": "Times of Republic | தமிழ்",
+       "published_at": "2026-11-30",
+       "date_confidence": "high",
+       "engagement": {
+        "views": 15823,
+        "likes": 104,
+        "comments": 24
+       },
+       "relevance_hint": 0.99,
+       "why_relevant": "Podcast: Times of Republic | தமிழ் - CM விஜய் கவனிப்பாரா? ₹1 லட்சம் TENDER பின்னணியில் பித்தலாட்ட",
+       "snippet": "CM விஜய் கவனிப்பாரா? ₹1 லட்சம் TENDER பின்னணியில் பித்தலாட்டமா? Arappor Iyakkam Jayaraman EXCLUSIVE CM விஜய் கவனிப்பாரா? ₹1 லட்சம் TENDER பின்னணியில் பித்தலாட்டமா? | Arappor Iyakkam Jayaraman EXCLUSIVE | CP Nawin | Times of Republic In this exclusive podcast, Arappor Iyakkam's Jayaraman discusses important questions about the Tamil Nadu government's tender system. | Times of Republic Why is an open e-tender process important for government contracts above ₹1 lakh? What are the concerns surrounding the current tender practices? He explains why transparency and accountability are necessary whe",
+       "metadata": {
+        "video_id": "G35Wot1zcCE",
+        "duration_seconds": 1977,
+        "top_comments": []
+       },
+       "local_relevance": 0.19,
+       "freshness": 70,
+       "engagement_score": 44,
+       "source_quality": 0.88,
+       "local_rank_score": 0.34249999999999997
+      }
+     ],
+     "youtube": [
+      {
+       "item_id": "FZLDHDZN_xM",
+       "source": "youtube",
+       "title": "Arappor Iyakkam Post Blocked in India | API | Meta | CM Vijay | Criticism | Sun News",
+       "body": "Arappor Iyakkam Post Blocked in India | API | Meta | CM Vijay | Criticism | Sun News\n#postremoved #meta #cmvijay #sunnews\n\nArappor Iyakkam Post Blocked in India | API | Meta | CM Vijay | Criticism | Sun News\n\nSubscribe to Sun News Channel to stay updated - http://bit.ly/2Yyvgsi\n🔔 Hit Bell Icon to get alerted when videos are released\n\nWatch more on SUN NEWS:\n\nhttps://www.youtube.com/playlist?list=PLHup5ULachcEFehUEpp3SRvWD6OBtmGsS\n\nhttps://www.youtube.com/playlist?list=PLHup5ULachcFSLattTuysEnwR63i7e4lD\n\nhttps://www.youtube.com/playlist?list=PLHup5ULachcFxjSyu6Zm6yzbJd2JfFJoY\n\nht",
+       "url": "https://www.youtube.com/watch?v=FZLDHDZN_xM",
+       "author": "Sun News",
+       "published_at": "2026-11-26",
+       "date_confidence": "high",
+       "engagement": {
+        "views": 137775,
+        "likes": 510,
+        "comments": 84
+       },
+       "relevance_hint": 0.99,
+       "why_relevant": "YouTube: Arappor Iyakkam Post Blocked in India | API | Meta | CM Vija",
+       "snippet": "Arappor Iyakkam Post Blocked in India | API | Meta | CM Vijay | Criticism | Sun News #postremoved #meta #cmvijay #sunnews Arappor Iyakkam Post Blocked in India | API | Meta | CM Vijay | Criticism | Sun News Subscribe to Sun News Channel to stay updated - http://bit.ly/2Yyvgsi 🔔 Hit Bell Icon to get alerted when videos are released Watch more on SUN NEWS: https://www.youtube.com/playlist?list=PLHup5ULachcEFehUEpp3SRvWD6OBtmGsS https://www.youtube.com/playlist?list=PLHup5ULachcFSLattTuysEnwR63i7e4lD https://www.youtube.com/playlist?list=PLHup5ULachcFxjSyu6Zm6yzbJd2JfFJoY ht",
+       "metadata": {
+        "top_comments": [
+         {
+          "score": 9,
+          "excerpt": "என் நெஞ்சில் குடியிருக்கும் 😂 அன்பு அறப்போருக்கு கிடைத்த மாபெரும் \"வெற்றி\"....  😮😮😮",
+          "author": "@PSme-rh9li",
+          "date": "10 days ago (edited)",
+          "is_uploader": false
+         },
+         {
+          "score": 52,
+          "excerpt": "கிரிமினல்ஸ். மக்கள் ஏமாந்து விட்டனர்.",
+          "author": "@KaleesvaranKaliyamoorthy",
+          "date": "11 days ago",
+          "is_uploader": false
+         },
+         {
+          "score": 15,
+          "excerpt": "Komali group Tvk 😢😮😅😊",
+          "author": "@dominicrajar6070",
+          "date": "11 days ago",
+          "is_uploader": false
+         },
+         {
+          "score": 22,
+          "excerpt": "Democracy is dead in Tamilnadu! 😢😢",
+          "author": "@keeptrying1101",
+          "date": "11 days ago",
+          "is_uploader": false
+         },
+         {
+          "score": 22,
+          "excerpt": "Reels ஆட்சி TVK ஆட்சி 🤦🤦",
+          "author": "@kalaimani9892",
+          "date": "11 days ago",
+          "is_uploader": false
+         }
+        ]
+       },
+       "local_relevance": 0.3,
+       "freshness": 60,
+       "engagement_score": 64,
+       "source_quality": 0.85,
+       "local_rank_score": 0.409
+      },
+      {
+       "item_id": "zd4aC766DZs",
+       "source": "youtube",
+       "title": "ஊழலை ஒழிக்க ஒன்றிணைவோம்!",
+       "body": "ஊழலை ஒழிக்க ஒன்றிணைவோம்!\nஊழலை ஒழிக்க ஒன்றிணைவோம்! தொட விட மாட்டோம்! தொட்டால் விட மாட்டோம் !\n\nவருகிற ஞாயிற்றுக்கிழமை அறப்போர் அலுவலகத்தில் என்ன நடக்க போகிறது ? பாருங்கள் இந்த வீடியோவை !\n\nDate: 29/11/2026, Sunday\nTime: 10.30 Am - 1 Pm\nVenue: Arappor Iyakkam office, Nungambakkam\nRegistration link: https://forms.gle/6dLmQKRYTZ6P2zkE9",
+       "url": "https://www.youtube.com/watch?v=zd4aC766DZs",
+       "author": "Arappor Iyakkam",
+       "published_at": "2026-11-27",
+       "date_confidence": "high",
+       "engagement": {
+        "views": 90463,
+        "likes": 1784,
+        "comments": 306
+       },
+       "relevance_hint": 0.99,
+       "why_relevant": "YouTube: ஊழலை ஒழிக்க ஒன்றிணைவோம்!",
+       "snippet": "ஊழலை ஒழிக்க ஒன்றிணைவோம்! ஊழலை ஒழிக்க ஒன்றிணைவோம்! தொட விட மாட்டோம்! தொட்டால் விட மாட்டோம் ! வருகிற ஞாயிற்றுக்கிழமை அறப்போர் அலுவலகத்தில் என்ன நடக்க போகிறது ? பாருங்கள் இந்த வீடியோவை ! Date: 29/11/2026, Sunday Time: 10.30 Am - 1 Pm Venue: Arappor Iyakkam office, Nungambakkam Registration link: https://forms.gle/6dLmQKRYTZ6P2zkE9",
+       "metadata": {
+        "top_comments": []
+       },
+       "local_relevance": 0.18,
+       "freshness": 62,
+       "engagement_score": 66,
+       "source_quality": 0.85,
+       "local_rank_score": 0.338
+      }
+     ]
+    },
+    "errors_by_source": {
+     "instagram": "oss discovery empty (the host passed no --shortform-urls)"
+    },
+    "source_status": {
+     "reddit": {
+      "source": "reddit",
+      "state": "ok",
+      "items_returned": 7,
+      "attempted": true,
+      "detail": "listing+arctic served 75; search blocked; brave throttled; ddg throttled; startpage throttled; 8 sub-requests blocked (HTTP 403)",
+      "at": "2026-12-07T18:45:26.101250Z",
+      "lane_failure_state": "auth-failed"
+     },
+     "x": {
+      "source": "x",
+      "state": "ok",
+      "items_returned": 15,
+      "attempted": true,
+      "at": "2026-12-07T18:45:36.215707Z"
+     },
+     "youtube": {
+      "source": "youtube",
+      "state": "partial",
+      "items_returned": 2,
+      "attempted": true,
+      "detail": "yt-dlp search failed: ERROR: [youtube] fkXtEckMPzY: Requested format is not available. Use --list-formats for a list of available formats",
+      "at": "2026-12-07T18:45:32.347730Z",
+      "fix_hint": "doctor"
+     },
+     "instagram": {
+      "source": "instagram",
+      "state": "error",
+      "items_returned": 0,
+      "attempted": true,
+      "detail": "oss discovery empty (the host passed no --shortform-urls)",
+      "at": "2026-12-07T18:44:29.377274Z",
+      "fix_hint": "doctor"
+     },
+     "podcasts": {
+      "source": "podcasts",
+      "state": "ok",
+      "items_returned": 2,
+      "attempted": true,
+      "at": "2026-12-07T18:44:41.604936Z"
+     },
+     "jobs": {
+      "source": "jobs",
+      "state": "no-results",
+      "items_returned": 0,
+      "attempted": true,
+      "at": "2026-12-07T18:44:33.779771Z"
+     }
+    }
+   }
+  }
+ ]
+}

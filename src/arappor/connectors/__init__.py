@@ -37,4 +37,4 @@ def in_window(dt, since, until) -> bool:
     return dt is not None and since <= dt < until
 
 
-from . import rss, gnews, gdelt, youtube, meta, notes  # noqa: E402,F401  (registration side effects)
+from . import rss, gnews, gdelt, youtube, meta, notes, last30days  # noqa: E402,F401  (registration side effects)
