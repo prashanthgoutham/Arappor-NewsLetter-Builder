@@ -116,3 +116,33 @@ def test_month_numbers_from_records(conn, tmp_path):
     nums = period.month_numbers(conn, "2026-11")
     assert nums == {"social_posts": 2, "articles": 2, "stories": 1, "govt_responses": 1,
                     "court_developments": 1, "ongoing": 1}
+
+
+def test_event_ids_stay_the_same_when_a_month_is_re_exported(conn):
+    a = add_article(conn, "Arappor flags STP tender in Chennai", "https://a.in/1", "2026-11-04T10:00:00+05:30")
+    b = add_article(conn, "Corporation answers on road relaying", "https://b.in/1", "2026-11-06T10:00:00+05:30")
+    cluster.build_events(conn, "2026-11")
+    before = {r: cluster.event_of(conn, r) for r in (a, b)}
+    add_article(conn, "December story", "https://e.in/1", "2026-12-03T10:00:00+05:30")
+    cluster.build_events(conn, "2026-12")  # another month's events take the next ids
+    copy = add_article(conn, "Arappor flags STP tender in Chennai", "https://c.in/1", "2026-11-04T12:00:00+05:30")
+    new = add_article(conn, "Lake encroachment removed in Velachery", "https://d.in/1", "2026-11-09T10:00:00+05:30")
+    cluster.build_events(conn, "2026-11")
+    after = {r: cluster.event_of(conn, r) for r in (a, b)}
+    assert after == before
+    assert cluster.event_of(conn, copy) == before[a]
+    assert cluster.event_of(conn, new) not in before.values()
+
+
+def test_templated_headlines_with_different_figures_or_far_apart_are_not_joined(conn):
+    t = "Power shutdown in Chennai on November {}: check the list of areas"
+    a = add_article(conn, t.format(5), "https://a.in/p5", "2026-11-04T10:00:00+05:30", fingerprint=1)
+    b = add_article(conn, t.format(12), "https://a.in/p12", "2026-11-11T10:00:00+05:30", fingerprint=1)
+    c = add_article(conn, "Weekly lake desilting update for Chennai", "https://a.in/w1", "2026-11-02T10:00:00+05:30", fingerprint=2)
+    d = add_article(conn, "Weekly lake desilting update for Chennai", "https://a.in/w2", "2026-11-23T10:00:00+05:30", fingerprint=2)
+    e = add_article(conn, "Weekly lake desilting update for Chennai", "https://b.in/w2", "2026-11-23T18:00:00+05:30", fingerprint=2)
+    cluster.build_events(conn, "2026-11")
+    ev = {r: cluster.event_of(conn, r) for r in (a, b, c, d, e)}
+    assert ev[a] != ev[b]          # same template, different figures
+    assert ev[c] != ev[d]          # same title three weeks apart
+    assert ev[d] == ev[e]          # same report syndicated the same day
