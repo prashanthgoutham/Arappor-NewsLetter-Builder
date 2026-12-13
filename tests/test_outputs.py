@@ -146,3 +146,42 @@ def test_docx_cites_records_as_text_and_has_cover_sources(world, tmp_path):
     dx = Document(path)
     assert not any(r.target_ref.startswith("arappor-record:") for r in dx.part.rels.values() if "hyperlink" in r.reltype)
     assert "Arappor record: WP 1234/2026" in "\n".join(p.text for p in dx.paragraphs)
+
+
+def test_sources_csv_neutralises_spreadsheet_formulas(world, tmp_path):
+    from .helpers import add_article
+    add_article(world["conn"], "=HYPERLINK(\"http://evil\",\"click\")", "https://www.dtnext.in/f1",
+                "2026-11-21T10:00:00+05:30", publication="+Pub")
+    path = outputs.write_sources_csv(world["conn"], "2026-11", tmp_path / "s.csv")
+    rows = {r["url"]: r for r in csv.DictReader(path.open(encoding="utf-8-sig"))}
+    row = rows["https://www.dtnext.in/f1"]
+    assert row["title"].startswith("'=HYPERLINK") and row["publication_or_platform"] == "'+Pub"
+    assert all(not v.startswith(("=", "+", "-", "@")) for r in rows.values() for v in r.values() if v)
+
+
+def _rpr_order_ok(xml_el):
+    from docx.oxml.ns import qn
+    order = ["rStyle", "rFonts", "b", "bCs", "i", "iCs", "caps", "smallCaps", "strike", "dstrike", "outline", "shadow",
+             "emboss", "imprint", "noProof", "snapToGrid", "vanish", "webHidden", "color", "spacing", "w", "kern",
+             "position", "sz", "szCs", "highlight", "u", "effect", "bdr", "shd", "fitText", "vertAlign", "rtl", "cs",
+             "em", "lang", "eastAsianLayout", "specVanish", "oMath"]
+    bad = []
+    for rpr in xml_el.iter(qn("w:rPr")):
+        names = [c.tag.split("}")[1] for c in rpr]
+        idx = [order.index(n) for n in names if n in order]
+        if idx != sorted(idx) or len(set(names)) != len(names):
+            bad.append(names)
+    return bad
+
+
+def test_docx_run_properties_follow_schema_order_and_dates_are_readable(world, tmp_path):
+    issue.save_issue(world["conn"], "2026-11", "ta", _doc(world["refs"], "ta"))
+    world["out"].mkdir(parents=True, exist_ok=True)
+    from arappor.render import images
+    images.prepare_images(world["conn"], world["cfg"], _doc(world["refs"], "ta"), world["out"], False)
+    path = docs.render_docx(world["conn"], world["cfg"], issue.load_issue(world["conn"], "2026-11", "ta"),
+                            world["out"] / "newsletter-images", tmp_path / "t.docx")
+    d = Document(path)
+    assert _rpr_order_ok(d.element) == []
+    text = "\n".join(p.text for p in d.paragraphs)
+    assert "2026-11-04" not in text and "4 நவம்பர்" in text

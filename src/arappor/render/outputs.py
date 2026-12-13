@@ -36,6 +36,12 @@ def _citations(conn, month) -> dict[str, list[str]]:
     return {k: sorted(v) for k, v in cited.items()}
 
 
+def _cell(value) -> str:
+    """Keep spreadsheet apps from running a cell as a formula (CSV injection): prefix risky text with '."""
+    v = "" if value is None else str(value)
+    return "'" + v if v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
+
+
 def write_sources_csv(conn, month: str, path: Path) -> Path:
     cited = _citations(conn, month)
     retrieved = {}
@@ -49,12 +55,12 @@ def write_sources_csv(conn, month: str, path: Path) -> Path:
         w = csv.DictWriter(f, fieldnames=CSV_COLS)
         w.writeheader()
         for it in period_items(conn, month):
-            w.writerow({
+            w.writerow({k: _cell(v) for k, v in {
                 "ref": it["ref"], "kind": it["kind"], "title": it["title"],
                 "publication_or_platform": it.get("publication") or it.get("platform") or "",
                 "url": it["url"], "published_at": it["published_at"], "retrieved_at": retrieved.get(it["ref"]) or "",
                 "via": it.get("via") or "", "cited_in": "; ".join(cited.get(it["ref"], [])),
-            })
+            }.items()})
     return path
 
 

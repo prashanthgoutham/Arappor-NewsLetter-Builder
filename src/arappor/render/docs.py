@@ -14,7 +14,7 @@ from docx.shared import Pt, RGBColor, Cm
 
 from ..db import resolve_ref
 from ..period import month_numbers
-from .email import PLATFORMS, RenderError
+from .email import PLATFORMS, RenderError, _fmt_date
 
 EDGE_PATHS = [Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
               Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe")]
@@ -47,6 +47,21 @@ def render_pdf(html_path: Path, pdf_path: Path) -> Path:
 
 # ---------------------------------------------------------------- DOCX
 
+# Child order of <w:rPr> required by the WordprocessingML schema (strict readers reject other orders).
+_RPR_ORDER = ["rStyle", "rFonts", "b", "bCs", "i", "iCs", "caps", "smallCaps", "strike", "dstrike", "outline",
+              "shadow", "emboss", "imprint", "noProof", "snapToGrid", "vanish", "webHidden", "color", "spacing", "w",
+              "kern", "position", "sz", "szCs", "highlight", "u", "effect", "bdr", "shd", "fitText", "vertAlign",
+              "rtl", "cs", "em", "lang", "eastAsianLayout", "specVanish", "oMath"]
+
+
+def _order_rpr(rpr) -> None:
+    kids = list(rpr)
+    rank = {n: i for i, n in enumerate(_RPR_ORDER)}
+    kids.sort(key=lambda el: rank.get(el.tag.split("}")[-1], len(rank)))
+    for el in kids:
+        rpr.remove(el)
+        rpr.append(el)
+
 def _font(run, lang, size=None, bold=None, color=None, serif=False):
     run.font.name = ("Georgia" if serif else "Segoe UI")
     rpr = run._element.get_or_add_rPr()
@@ -58,19 +73,24 @@ def _font(run, lang, size=None, bold=None, color=None, serif=False):
         fonts.set(qn(attr), "Nirmala UI")
     if lang == "ta":
         for attr in ("w:ascii", "w:hAnsi"):
-            fonts.set(qn(attr), "Nirmala UI" if not serif else "Nirmala UI")
-        lang_el = OxmlElement("w:lang")
+            fonts.set(qn(attr), "Nirmala UI")
+        lang_el = rpr.find(qn("w:lang"))
+        if lang_el is None:
+            lang_el = OxmlElement("w:lang")
+            rpr.append(lang_el)
         lang_el.set(qn("w:bidi"), "ta-IN")
-        rpr.append(lang_el)
     if size:
         run.font.size = Pt(size)
-        szcs = OxmlElement("w:szCs")
+        szcs = rpr.find(qn("w:szCs"))
+        if szcs is None:
+            szcs = OxmlElement("w:szCs")
+            rpr.append(szcs)
         szcs.set(qn("w:val"), str(int(size * 2)))
-        rpr.append(szcs)
     if bold is not None:
         run.bold = bold
     if color is not None:
         run.font.color.rgb = color
+    _order_rpr(rpr)
     return run
 
 
@@ -243,7 +263,7 @@ def render_docx(conn, cfg, issue: dict, image_dir: Path, path: Path, image_infos
                     if st.get("timeline"):
                         _para(doc, s["timeline"], lang, size=9.5, bold=True, space_after=1)
                         for tl in st["timeline"]:
-                            _para(doc, f"{tl['date']}  {tl['text']}", lang, size=10, space_after=2)
+                            _para(doc, f"{_fmt_date(tl['date'], s) or tl['date']}  {tl['text']}", lang, size=10, space_after=2)
                     if st.get("latest"):
                         _para(doc, s["latest"], lang, size=9.5, bold=True, space_after=1)
                         _para(doc, st["latest"], lang, size=10.5)
