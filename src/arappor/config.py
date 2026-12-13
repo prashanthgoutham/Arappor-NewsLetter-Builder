@@ -55,6 +55,7 @@ class Config:
     keywords: Keywords
     schedule: Schedule
     newsletter: dict
+    no_fetch_domains: list[str] = field(default_factory=list)
 
     def source(self, source_id: str) -> SourceConfig:
         for s in self.sources:
@@ -114,7 +115,8 @@ def load_config(root: Path) -> Config:
     _ROOT_FOR_ENV = root
     load_env(root)
     c = root / "config"
-    src = _read(c / "sources.yaml").get("sources", [])
+    src_doc = _read(c / "sources.yaml")
+    src = src_doc.get("sources", [])
     kw = _read(c / "keywords.yaml")
     sch = _read(c / "schedule.yaml")
     nl = _read(c / "newsletter.yaml")
@@ -128,4 +130,5 @@ def load_config(root: Path) -> Config:
         ),
         schedule=Schedule(**sch),
         newsletter=nl,
+        no_fetch_domains=src_doc.get("no_fetch_domains", []),
     )

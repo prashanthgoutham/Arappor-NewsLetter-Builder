@@ -7,6 +7,10 @@
 # fetch_pages: whether article pages may be fetched for metadata (robots.txt is still checked)
 # params.regional: true for feeds that are already Chennai / Tamil Nadu only (location match not required)
 
+# Article pages on these domains are never fetched, whichever source found them.
+# (The News Minute's robots.txt blocks the "Claude" agent; we respect that intent.)
+no_fetch_domains: [thenewsminute.com]
+
 sources:
   # ---------- Publisher RSS (verified 2026-12-13) ----------
   - {id: hindu-chennai, name: "The Hindu – Chennai", kind: news, mechanism: rss, publication: The Hindu,

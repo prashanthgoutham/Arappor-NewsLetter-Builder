@@ -20,7 +20,7 @@ create table if not exists articles(
   published_at text, description text, image_url text, section text, language text default 'en',
   locations text default '', matched_keywords text default '', topics text default '',
   mentions_arappor integer default 0, relevant integer default 0, fingerprint text,
-  via text, retrieved_at text);
+  via text, retrieved_at text, alt_url text, enriched_at text);
 
 create table if not exists social_posts(
   id integer primary key, source_id text, platform text, account text, post_url text unique,
@@ -46,6 +46,7 @@ create table if not exists selections(month text, section text, position integer
 create table if not exists citations(month text, language text, section text, ref text);
 
 create index if not exists idx_articles_pub on articles(published_at);
+create index if not exists idx_articles_alt on articles(alt_url);
 create index if not exists idx_social_pub on social_posts(published_at);
 """
 
