@@ -30,9 +30,9 @@ create table if not exists social_posts(
 create table if not exists events(id integer primary key, month text);
 create table if not exists event_items(event_id integer, ref text, primary key(event_id, ref));
 
-create table if not exists stories(id integer primary key, month text, title text, status text, summary text);
-create table if not exists story_events(story_id integer, event_id integer, primary key(story_id, event_id));
-create table if not exists timeline(id integer primary key, story_id integer, date text, stage text, text text, ref text);
+create table if not exists stories(month text, id integer, title text, status text, summary text, primary key(month, id));
+create table if not exists story_events(month text, story_id integer, event_id integer, primary key(month, story_id, event_id));
+create table if not exists timeline(id integer primary key, month text, story_id integer, date text, stage text, text text, ref text);
 
 create table if not exists images(
   id integer primary key, url text unique, local_file text, source text, permitted integer default 0,
@@ -56,6 +56,10 @@ def connect(path: Path | str) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
+    conn.execute("pragma busy_timeout = 30000")
+    cols = {r[1] for r in conn.execute("pragma table_info(story_events)")}
+    if cols and "month" not in cols:  # pre-release layout: stories are re-imported from stories.json
+        conn.executescript("drop table story_events; drop table stories; drop table timeline;")
     conn.executescript(SCHEMA)
     conn.commit()
     return conn
