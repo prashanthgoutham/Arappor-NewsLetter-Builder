@@ -116,14 +116,34 @@ def import_stories(conn, month: str, path: Path) -> int:
     return len(stories)
 
 
+def _covered_articles(conn, month, s, e) -> int:
+    """Articles the issue covers (cited + the editor's directory picks); before that is chosen, all relevant ones."""
+    row = conn.execute("select json from selection_docs where month=?", (month,)).fetchone()
+    sel = json.loads(row[0]) if row else {}
+    if sel.get("directory_refs") is None:
+        return conn.execute("select count(*) from articles where relevant=1 and published_at>=? and published_at<?", (s, e)).fetchone()[0]
+    refs = set(sel["directory_refs"])
+    for (doc,) in conn.execute("select json from issues where month=? and json is not null", (month,)):
+        d = json.loads(doc)
+        refs.update((d.get("cover") or {}).get("refs", []))
+        for sec in d.get("sections", []):
+            for st in sec.get("stories", []):
+                refs.update(st.get("refs", []))
+                for t in st.get("timeline", []):
+                    refs.update(t.get("refs", []))
+    return sum(1 for r in refs if r.startswith("a"))
+
+
 def month_numbers(conn, month: str) -> dict[str, int]:
     s, e = _bounds(month)
     d0, d1 = s[:10], e[:10]
     one = lambda sql, args: conn.execute(sql, args).fetchone()[0]  # noqa: E731
     selected = "(select distinct story_id from selections where month=?)"
+    official = sum(1 for (eng,) in conn.execute("select engagement from social_posts where published_at>=? and published_at<?", (s, e))
+                   if json.loads(eng or "{}").get("official", True))
     return {
-        "social_posts": one("select count(*) from social_posts where published_at>=? and published_at<?", (s, e)),
-        "articles": one("select count(*) from articles where relevant=1 and published_at>=? and published_at<?", (s, e)),
+        "social_posts": official,
+        "articles": _covered_articles(conn, month, s, e),
         "stories": one(f"select count(*) from {selected}", (month,)),
         "govt_responses": one(f"select count(*) from timeline where month=? and stage='govt_response' and date>=? and date<? "
                               f"and story_id in {selected}", (month, d0, d1, month)),

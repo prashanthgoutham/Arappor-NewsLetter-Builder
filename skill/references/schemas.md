@@ -45,12 +45,15 @@ and publisher photos used without permission. That check is what guarantees no i
     "courts": [7],
     "watch": [8, 2]
   },
-  "social_refs": ["s31", "s40", "s44"]
+  "social_refs": ["s31", "s40", "s44"],
+  "directory_refs": ["a250", "a312", "s52"]
 }
 ```
 
 Section keys: `major, investigations, civic, government, courts, watch`. A story may appear in `watch` as well as its
-main section. Empty sections may be left out; they are not rendered. `social_refs` must be social posts.
+main section. Empty sections may be left out; they are not rendered. `social_refs` must be Arappor's own social posts.
+`directory_refs` are the other reports worth listing in the Source Directory at the end (keep it to the month's
+genuinely related coverage, typically 10–40 items; `[]` for none). They also feed the *News reports covered* count.
 
 ## 3. issue.en.json / issue.ta.json  →  `arappor issue save <month> <lang>`  →  **gate 2**
 

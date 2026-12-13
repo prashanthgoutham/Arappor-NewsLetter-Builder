@@ -249,3 +249,39 @@ def test_preview_offers_compact_copy_when_over_limit(world, monkeypatch):
     res = _render(world)
     page = remail.render_preview(res, "2026-11", "en", {})
     assert "Copy compact newsletter" in page
+
+
+def test_directory_refs_choose_what_the_directory_lists(world):
+    """The editor picks the directory; without a list it falls back to every uncited relevant item."""
+    conn, refs = world["conn"], world["refs"]
+    sel = issue.load_selection(conn, "2026-11")
+    sel["directory_refs"] = []
+    issue.save_selection(conn, "2026-11", sel)
+    issue.approve(conn, "2026-11", "selection", None, "Editor")
+    html = _render(world).html
+    assert "https://www.dtnext.in/c1" not in html and "<!-- section:directory -->" not in html
+    sel["directory_refs"] = [refs["c"]]
+    issue.save_selection(conn, "2026-11", sel)
+    issue.approve(conn, "2026-11", "selection", None, "Editor")
+    html = _render(world).html
+    assert "https://www.dtnext.in/c1" in html[html.index("<!-- section:directory -->"):]
+
+
+def test_numbers_count_official_posts_and_covered_reports(world):
+    conn, refs = world["conn"], world["refs"]
+    from .helpers import add_post
+    add_post(conn, "someone else", "https://x.com/other/status/1", "2026-11-09T10:00:00+05:30", account="other", official=False)
+    sel = issue.load_selection(conn, "2026-11")
+    sel["directory_refs"] = [refs["c"]]
+    issue.save_selection(conn, "2026-11", sel)
+    issue.approve(conn, "2026-11", "selection", None, "Editor")
+    issue.save_issue(conn, "2026-11", "en", _doc(refs))
+    nums = period.month_numbers(conn, "2026-11")
+    assert nums["social_posts"] == 1  # Arappor's own post only
+    assert nums["articles"] == 3      # a, b cited in the issue + c in the directory
+
+
+def test_directory_refs_must_exist(world):
+    sel = issue.load_selection(world["conn"], "2026-11")
+    sel["directory_refs"] = ["a999"]
+    assert any("a999" in e for e in issue.validate_selection(world["conn"], sel))

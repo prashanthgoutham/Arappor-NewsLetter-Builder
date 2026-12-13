@@ -60,6 +60,8 @@ def validate_selection(conn, sel: dict) -> list[str]:
                 errors.append(f"section {key}: story {sid!r} is not a story of {month}")
     for ref in sel.get("social_refs", []):
         _check_ref(conn, ref, "social_refs", errors, kind="social", official=True)
+    for ref in sel.get("directory_refs", []) or []:
+        _check_ref(conn, ref, "directory_refs", errors)
     return errors
 
 

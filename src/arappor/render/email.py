@@ -98,9 +98,10 @@ def _cited(doc) -> set[str]:
 
 def _directory(conn, month, doc, strings) -> list[dict]:
     cited = _cited(doc)
+    chosen = (issue_mod.load_selection(conn, month) or {}).get("directory_refs")
     groups: dict[str, list[dict]] = {}
     for it in period_items(conn, month):
-        if it["ref"] in cited:
+        if it["ref"] in cited or (chosen is not None and it["ref"] not in chosen):
             continue
         if it["kind"] == "social":
             key = f"Arappor on {PLATFORMS.get(it['platform'], it['platform'])}" if it.get("arappor") else PLATFORMS.get(it["platform"], it["platform"])
