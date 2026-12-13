@@ -132,3 +132,37 @@ def test_polite_client_wait_spaces_requests_per_host():
     clock[0] += 0.5
     c.wait("news.google.com")
     assert slept == [1.5]
+
+
+def _rss(n, prefix):
+    items = "".join(
+        f"<item><title>Arappor story {prefix}{i} - DT Next</title><link>https://news.google.com/rss/articles/{prefix}{i}</link>"
+        f"<pubDate>Sun, 15 Nov 2026 06:00:00 GMT</pubDate><source url=\"https://www.dtnext.in\">DT Next</source></item>"
+        for i in range(n))
+    return f"<?xml version='1.0'?><rss version='2.0'><channel>{items}</channel></rss>".encode()
+
+
+NOV = (datetime(2026, 11, 1, tzinfo=IST), datetime(2026, 11, 30, 23, 0, tzinfo=IST))
+ARAPPOR_ONLY = SourceConfig(id="g", name="g", kind="news", mechanism="gnews",
+                            params={"domains": ["dtnext.in"], "lang": "en", "arappor_only": True})
+
+
+def test_gnews_splits_the_window_when_a_search_hits_the_100_result_cap(cfg):
+    seen = []
+
+    def handler(req):
+        q = req.url.params["q"]
+        seen.append(q)
+        if "after:2026-11-01 before:2026-12-01" in q:
+            return httpx.Response(200, content=_rss(100, "full"))
+        return httpx.Response(200, content=_rss(3, f"w{len(seen)}-"))
+
+    res = REGISTRY["gnews"](ARAPPOR_ONLY, *NOV, _ctx(cfg, handler))
+    assert res.status == "ok"
+    assert len(seen) == 3                       # the full month, then its two halves
+    assert len(res.items) == 106
+
+
+def test_gnews_reports_partial_when_even_one_day_is_capped(cfg):
+    res = REGISTRY["gnews"](ARAPPOR_ONLY, *NOV, _ctx(cfg, lambda req: httpx.Response(200, content=_rss(100, "x"))))
+    assert res.status == "partial" and "100-result cap" in res.message

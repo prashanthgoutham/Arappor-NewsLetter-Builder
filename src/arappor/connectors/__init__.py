@@ -37,4 +37,21 @@ def in_window(dt, since, until) -> bool:
     return dt is not None and since <= dt < until
 
 
+def search_windows(since, until, run, cap: int, min_days: float = 2):
+    """Run a date-ranged search; when it returns `cap` results (the service's maximum), split the window in half
+    and search each half, down to `min_days`. Returns how many windows were still at the cap at that size."""
+    still_capped = 0
+    stack = [(since, until)]
+    while stack:
+        s, u = stack.pop()
+        n = run(s, u)
+        if n >= cap:
+            if (u - s).total_seconds() >= min_days * 86400:
+                mid = s + (u - s) / 2
+                stack += [(mid, u), (s, mid)]
+            else:
+                still_capped += 1
+    return still_capped
+
+
 from . import rss, gnews, gdelt, youtube, meta, notes, last30days  # noqa: E402,F401  (registration side effects)

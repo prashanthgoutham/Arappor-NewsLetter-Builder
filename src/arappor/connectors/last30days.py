@@ -113,6 +113,9 @@ def fetch(source, since, until, ctx) -> FetchResult:
     msg = f"{len(items)} posts in window; {window}; " + ", ".join(status_bits)
     if errors:
         msg += "; errors: " + "; ".join(f"{k}: {v}" for k, v in errors.items())
+    # Only a failure on a platform we collect from (X, YouTube, ...) makes the result incomplete;
+    # Reddit or web-search errors inside the engine are reported but don't affect our posts.
+    our_errors = {k: v for k, v in errors.items() if k in PLATFORMS}
     rf = _date(rep.get("range_from"))
-    status = "partial" if (errors or (rf and rf > since)) else "ok"
+    status = "partial" if (our_errors or (rf and rf > since)) else "ok"
     return FetchResult(source.id, status, items, message=redact(msg))

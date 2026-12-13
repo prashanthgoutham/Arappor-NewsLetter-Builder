@@ -17,9 +17,10 @@ from ..config import Keywords
 from ..http import FetchError
 from ..models import FetchResult, Item
 from ..normalize import parse_date
-from . import in_window, register, strip_html
+from . import in_window, register, search_windows, strip_html
 
 MAX_TERMS = 8
+RESULT_CAP = 100  # Google News RSS returns at most 100 entries per search
 _TAMIL = re.compile(r"[஀-௿]")
 LOCATIONS = {
     "en": ["Chennai", "Tamil Nadu", "Tambaram"],
@@ -32,6 +33,15 @@ class Query:
     text: str
     topic: str | None = None
     arappor: bool = False
+    base: str = ""  # the search without its date range
+
+    def dated(self, since, until) -> str:
+        return (self.base or self.text) + _dates(since, until)
+
+
+def _dates(since, until) -> str:
+    # before: is exclusive, so the last day is included; split windows overlap by a day (duplicates are merged)
+    return f" after:{since.date().isoformat()} before:{(until + timedelta(days=1)).date().isoformat()}"
 
 
 def _q(term: str) -> str:
@@ -49,10 +59,11 @@ def build_queries(domains, kw: Keywords, since, until, lang: str, arappor_only: 
         site = "(" + " OR ".join(f"site:{d}" for d in domains) + ") "
     else:
         site = ""
-    dates = f" after:{since.date().isoformat()} before:{(until + timedelta(days=1)).date().isoformat()}"
+    dates = _dates(since, until)
     out: list[Query] = []
     names = [n for n in kw.arappor_names if _script_ok(n, lang)] or kw.arappor_names
-    out.append(Query(site + "(" + " OR ".join(_q(n) for n in names) + ")" + dates, arappor=True))
+    base = site + "(" + " OR ".join(_q(n) for n in names) + ")"
+    out.append(Query(base + dates, arappor=True, base=base))
     if arappor_only:
         return out
     loc = "(" + " OR ".join(_q(l) for l in LOCATIONS[lang]) + ")"
@@ -60,7 +71,8 @@ def build_queries(domains, kw: Keywords, since, until, lang: str, arappor_only: 
         terms = [t for t in terms if _script_ok(t, lang)]
         for i in range(0, len(terms), MAX_TERMS):
             chunk = terms[i:i + MAX_TERMS]
-            out.append(Query(site + "(" + " OR ".join(_q(t) for t in chunk) + ") " + loc + dates, topic=topic))
+            base = site + "(" + " OR ".join(_q(t) for t in chunk) + ") " + loc
+            out.append(Query(base + dates, topic=topic, base=base))
     return out
 
 
@@ -95,16 +107,24 @@ def fetch(source, since, until, ctx) -> FetchResult:
                             arappor_only=source.params.get("arappor_only", False))
     items: dict[str, Item] = {}
     failures = 0
-    for q in queries:
+    capped = 0
+
+    def run(q, s, u) -> int:
+        nonlocal failures
         try:
-            resp = ctx.client.get(search_url(q.text, lang))
+            resp = ctx.client.get(search_url(q.dated(s, u), lang))
         except FetchError:
             failures += 1
-            continue
+            return 0
         if resp.status_code >= 400:
             failures += 1
-            continue
-        for e in feedparser.parse(resp.content).entries:
+            return 0
+        entries = feedparser.parse(resp.content).entries
+        _collect(q, entries)
+        return len(entries)
+
+    def _collect(q, entries):
+        for e in entries:
             published = parse_date(e.get("published"))
             if not in_window(published, since, until):
                 continue
@@ -125,8 +145,13 @@ def fetch(source, since, until, ctx) -> FetchResult:
             if q.topic and q.topic not in it.raw["query_topics"]:
                 it.raw["query_topics"].append(q.topic)
             it.raw["query_arappor"] = it.raw["query_arappor"] or q.arappor
-    if failures == len(queries):
+
+    for q in queries:
+        capped += search_windows(since, until, lambda s, u, q=q: run(q, s, u), RESULT_CAP)
+    if failures and not items and failures >= len(queries):
         return FetchResult(source.id, "failed", message=f"all {failures} Google News queries failed")
-    status = "partial" if failures else "ok"
+    status = "partial" if (failures or capped) else "ok"
     msg = f"{len(items)} items from {len(queries)} queries" + (f", {failures} queries failed" if failures else "")
+    if capped:
+        msg += f"; {capped} searches still hit the {RESULT_CAP}-result cap for a single day, so some results may be missing"
     return FetchResult(source.id, status, list(items.values()), message=msg)

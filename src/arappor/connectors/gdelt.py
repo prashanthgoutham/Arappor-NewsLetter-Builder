@@ -9,11 +9,12 @@ from urllib.parse import quote
 from ..http import FetchError
 from ..models import FetchResult, Item
 from ..normalize import parse_date
-from . import in_window, register
+from . import in_window, register, search_windows
 
 HOST = "api.gdeltproject.org"
 INTERVAL = 5.5
 MAX_TERMS = 6
+RESULT_CAP = 250  # maxrecords ceiling of the DOC API
 _TAMIL = re.compile(r"[஀-௿]")
 
 
@@ -45,22 +46,32 @@ def fetch(source, since, until, ctx) -> FetchResult:
     queries = build_queries(ctx.config.keywords, source.params)
     items: dict[str, Item] = {}
     problems: list[str] = []
-    for text, topic, arappor in queries:
-        url = (f"https://{HOST}/api/v2/doc/doc?query={quote(text)}&mode=artlist&format=json&maxrecords=250"
-               f"&startdatetime={_stamp(since)}&enddatetime={_stamp(until)}")
+    capped = 0
+    attempts = 0
+
+    def run(text, topic, arappor, s, u) -> int:
+        nonlocal attempts
+        attempts += 1
+        url = (f"https://{HOST}/api/v2/doc/doc?query={quote(text)}&mode=artlist&format=json&maxrecords={RESULT_CAP}"
+               f"&startdatetime={_stamp(s)}&enddatetime={_stamp(u)}")
         try:
             resp = ctx.client.get(url)
             data = json.loads(resp.text) if resp.status_code == 200 else None
         except FetchError as e:
             problems.append(str(e))
-            continue
+            return 0
         except json.JSONDecodeError:
             problems.append(f"non-JSON reply: {resp.text[:80]}")
-            continue
+            return 0
         if data is None:
             problems.append(f"HTTP {resp.status_code}")
-            continue
-        for a in data.get("articles", []):
+            return 0
+        arts = data.get("articles", [])
+        _collect(arts, topic, arappor)
+        return len(arts)
+
+    def _collect(arts, topic, arappor):
+        for a in arts:
             published = parse_date(a.get("seendate"))
             if not in_window(published, since, until) or not a.get("url"):
                 continue
@@ -76,10 +87,16 @@ def fetch(source, since, until, ctx) -> FetchResult:
                 it.raw["query_topics"].append(topic)
             it.raw["query_arappor"] = it.raw["query_arappor"] or arappor
             # GDELT sees the domain, not the brand name
-    if problems and len(problems) == len(queries):
+
+    for text, topic, arappor in queries:
+        capped += search_windows(since, until, lambda s, u, t=text, tp=topic, ar=arappor: run(t, tp, ar, s, u),
+                                 RESULT_CAP, min_days=1)
+    if problems and len(problems) == attempts and not items:
         return FetchResult(source.id, "failed", message="; ".join(problems[:3]))
-    status = "partial" if problems else "ok"
+    status = "partial" if (problems or capped) else "ok"
     msg = f"{len(items)} items from {len(queries)} queries"
     if problems:
         msg += f"; {len(problems)} queries failed ({problems[0]})"
+    if capped:
+        msg += f"; {capped} searches still hit the {RESULT_CAP}-result cap for a single day, so some results may be missing"
     return FetchResult(source.id, status, list(items.values()), message=msg)

@@ -117,3 +117,33 @@ def test_notes_parses_and_reports_bad_line(cfg, tmp_path):
     assert res.items[0].publication == "Arappor record" and res.items[0].via == "notes"
     assert res.items[1].url.startswith("arappor-record:") and "WP 1234/2026" in res.items[1].url
     assert res.status == "partial" and "not a valid line" in res.message
+
+
+def _gdelt(n, prefix):
+    import json
+    return json.dumps({"articles": [{"url": f"https://www.dtnext.in/{prefix}{i}", "title": f"Story {prefix}{i}",
+                                     "seendate": "20261115T060000Z", "domain": "dtnext.in", "language": "English"}
+                                    for i in range(n)]}).encode()
+
+
+def test_gdelt_splits_the_window_when_a_query_hits_the_250_cap(cfg):
+    calls = []
+    since, until = datetime(2026, 11, 1, tzinfo=IST), datetime(2026, 11, 30, 23, 0, tzinfo=IST)
+
+    def handler(req):
+        calls.append(req.url.params["startdatetime"])
+        full = req.url.params["startdatetime"].startswith("20261031") and req.url.params["enddatetime"].startswith("20261130")
+        return httpx.Response(200, content=_gdelt(250, "full") if full else _gdelt(2, f"c{len(calls)}-"))
+
+    src = SourceConfig(id="gd", name="gd", kind="news", mechanism="gdelt", params={})
+    cfg.keywords.topics = {}
+    res = REGISTRY["gdelt"](src, since, until, _ctx(cfg, handler))
+    assert res.status == "ok" and len(calls) == 3 and len(res.items) == 254
+
+
+def test_gdelt_partial_when_a_single_day_is_still_capped(cfg):
+    src = SourceConfig(id="gd", name="gd", kind="news", mechanism="gdelt", params={})
+    cfg.keywords.topics = {}
+    since, until = datetime(2026, 11, 1, tzinfo=IST), datetime(2026, 11, 30, 23, 0, tzinfo=IST)
+    res = REGISTRY["gdelt"](src, since, until, _ctx(cfg, lambda req: httpx.Response(200, content=_gdelt(250, "x"))))
+    assert res.status == "partial" and "250-result cap" in res.message
