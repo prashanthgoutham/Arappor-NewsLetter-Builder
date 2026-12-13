@@ -120,7 +120,8 @@ def render_language(cfg, conn, month, lang, final, formats=("pdf", "docx", "eml"
         outputs = None
     if outputs is not None:
         written.update(outputs.write_all(conn, cfg, month, lang, res, out, base, formats))
-    links = {k: p.name for k, p in written.items() if k in ("pdf", "docx", "eml", "csv", "bundle")}
+    links = {k: (p.name if p.parent == out else f"../{p.name}") for k, p in written.items()
+             if k in ("pdf", "docx", "eml", "csv", "bundle")}
     if "compact" in written:
         links["compact email"] = written["compact"].name
     written["preview"] = out / "newsletter-preview.html"
@@ -158,8 +159,22 @@ def cmd_image(a):
     return 0
 
 
+def cmd_bundle(a):
+    from .render import bundle, outputs
+    cfg, conn = _ctx()
+    base = issue_dir(cfg, a.month)
+    outputs.write_sources_csv(conn, a.month, base / "newsletter-sources.csv")
+    outputs.write_research_md(conn, cfg, a.month, base / "newsletter-research.md")
+    z = bundle.make_bundle(cfg, a.month)
+    _out(f"Wrote {z} ({z.stat().st_size // 1024} KB)")
+    return 0
+
+
 @extra
 def _register_render(sub):
+    s = sub.add_parser("bundle", help="zip both editions, images, sources CSV and research notes")
+    s.add_argument("month")
+    s.set_defaults(fn=cmd_bundle)
     s = sub.add_parser("render", help="render the newsletter (draft by default; --final after gate 2 and image upload)")
     s.add_argument("month")
     s.add_argument("--lang", choices=["en", "ta"])
