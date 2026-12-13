@@ -43,6 +43,7 @@ create table if not exists issues(
   copy_approved_at text, approved_by text, json text, primary key(month, language));
 
 create table if not exists selections(month text, section text, position integer, story_id integer);
+create table if not exists selection_docs(month text primary key, json text, saved_at text);
 create table if not exists citations(month text, language text, section text, ref text);
 
 create index if not exists idx_articles_pub on articles(published_at);
