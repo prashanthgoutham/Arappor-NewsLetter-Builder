@@ -1,0 +1,123 @@
+# Newsletter identity and fixed copy, in both languages.
+
+title_en: "Your Arappor – Last Month"
+title_ta: "உங்கள் அறப்போர் – கடந்த மாதம்"
+logo: assets/arappor-logo.webp
+publisher: "Arappor Iyakkam"
+website: "https://arappor.org"
+
+# Public web address of the folder where this month's newsletter-images/ are uploaded on arappor.org,
+# ending with "/", e.g. https://arappor.org/wp-content/uploads/newsletter/2026-11/
+# Final renders are refused while this is empty (pasted emails would show broken images).
+image_base_url: ""
+# Public address of the full online issue (newsletter-preview.html uploaded to arappor.org). Used by the compact email.
+issue_base_url: ""
+# Shown in the footer for replies / unsubscribe requests.
+contact_email: ""
+
+donate_url: "https://donate.arappor.org"
+
+social_links:
+  x: "https://twitter.com/Arappor"
+  facebook: "https://www.facebook.com/Arappor"
+  instagram: "https://www.instagram.com/arapporiyakkam/"
+  youtube: "https://www.youtube.com/c/Arappor"
+
+# Order of story sections. The donation appeal is placed automatically at the middle of the sections that have content.
+sections: [major, investigations, civic, government, courts, social, watch]
+
+donation:
+  en:
+    heading: "This fight runs on you"
+    body: >-
+      The work you read about in this issue (filing RTI applications, studying tender documents, visiting sites,
+      and taking the evidence to officials and the courts) needs an office, a dedicated team, and lawyers
+      to fight cases that can run for years. Arappor Iyakkam accepts donations only from ordinary citizens like you.
+      We do not take a single rupee from corporates or political parties. That is what keeps us free to question anyone.
+      If this work matters to you, please stand with us in the fight against corruption.
+    button: "Donate to Arappor"
+    note: "Takes just two minutes. Pay with GPay at donate.arappor.org"
+  ta:
+    heading: "இந்தப் போராட்டம் உங்களால்தான் நடக்கிறது"
+    body: >-
+      இந்த இதழில் நீங்கள் படித்த பணிகள் (தகவல் அறியும் உரிமைச் சட்ட மனுக்கள், டெண்டர் ஆவணங்களை ஆய்வு செய்தல்,
+      களத்துக்கு நேரில் சென்று பார்த்தல், ஆதாரங்களை அதிகாரிகளிடமும் நீதிமன்றங்களிடமும் கொண்டு செல்லுதல்) ஆகிய அனைத்திற்கும்
+      ஒரு அலுவலகம், அர்ப்பணிப்புள்ள பணியாளர்கள், பல ஆண்டுகள் நீளும் வழக்குகளை நடத்த வழக்கறிஞர்கள் தேவை.
+      அறப்போர் இயக்கம் உங்களைப் போன்ற சாதாரண மக்களிடமிருந்து மட்டுமே நன்கொடை பெறுகிறது.
+      நிறுவனங்களிடமிருந்தோ அரசியல் கட்சிகளிடமிருந்தோ ஒரு ரூபாய் கூட நாங்கள் பெறுவதில்லை. அதுவே யாரையும் கேள்வி கேட்கும்
+      சுதந்திரத்தை எங்களுக்குத் தருகிறது. இந்தப் பணி உங்களுக்கு முக்கியம் என்றால், ஊழலுக்கு எதிரான இந்தப் போராட்டத்தில்
+      எங்களுடன் கைகோருங்கள்.
+    button: "அறப்போருக்கு நன்கொடை அளியுங்கள்"
+    note: "இரண்டே நிமிடங்கள் போதும். donate.arappor.org இல் GPay மூலம் செலுத்துங்கள்"
+
+strings:
+  en:
+    section_titles:
+      cover: "Cover Story"
+      numbers: "The Month in Numbers"
+      major: "Major Stories of the Month"
+      investigations: "Investigations & Accountability"
+      civic: "Chennai & Tamil Nadu Civic Watch"
+      government: "Government & Administration"
+      courts: "Courts & Legal"
+      social: "On the Ground: Arappor on Social Media"
+      watch: "Stories to Watch"
+      directory: "Source Directory"
+    numbers:
+      social_posts: "Social media posts collected"
+      articles: "Relevant news articles"
+      stories: "Significant stories"
+      govt_responses: "Government responses"
+      court_developments: "Court developments"
+      ongoing: "Ongoing & unresolved issues"
+    arappor_highlighted: "What Arappor highlighted"
+    media_reported: "What the media reported"
+    latest: "Latest"
+    timeline: "How it unfolded"
+    sources: "Sources"
+    read_full: "Read the full story"
+    view_post: "View post"
+    editor_note: "From the editor"
+    directory_intro: "Every other relevant article and post we collected this month."
+    footer_unsub: "You are receiving this because you subscribed to Arappor Iyakkam updates. Reply 'unsubscribe' to stop receiving these emails."
+    footer_contact: "Write to us"
+    follow: "Follow Arappor"
+    issue_label: "Monthly newsletter"
+    subject: "Your Arappor – Last Month: {month_name} {year}"
+    months: [January, February, March, April, May, June, July, August, September, October, November, December]
+    platforms: {x: X, youtube: YouTube, instagram: Instagram, facebook: Facebook}
+  ta:
+    section_titles:
+      cover: "முதன்மைச் செய்தி"
+      numbers: "எண்களில் இந்த மாதம்"
+      major: "இந்த மாதத்தின் முக்கியச் செய்திகள்"
+      investigations: "புலனாய்வுகளும் பொறுப்புடைமையும்"
+      civic: "சென்னை & தமிழ்நாடு குடிமைக் கண்காணிப்பு"
+      government: "அரசும் நிர்வாகமும்"
+      courts: "நீதிமன்றங்களும் சட்டமும்"
+      social: "களத்திலிருந்து: சமூக ஊடகங்களில் அறப்போர்"
+      watch: "தொடர்ந்து கவனிக்க வேண்டியவை"
+      directory: "ஆதாரங்களின் தொகுப்பு"
+    numbers:
+      social_posts: "சேகரிக்கப்பட்ட சமூக ஊடகப் பதிவுகள்"
+      articles: "தொடர்புடைய செய்திக் கட்டுரைகள்"
+      stories: "முக்கியச் செய்திகள்"
+      govt_responses: "அரசின் பதில்கள்"
+      court_developments: "நீதிமன்ற நிகழ்வுகள்"
+      ongoing: "தொடரும் பிரச்சினைகள்"
+    arappor_highlighted: "அறப்போர் சுட்டிக்காட்டியது"
+    media_reported: "ஊடகங்கள் வெளியிட்டவை"
+    latest: "சமீபத்திய நிலை"
+    timeline: "நிகழ்வுகளின் வரிசை"
+    sources: "ஆதாரங்கள்"
+    read_full: "முழுச் செய்தியைப் படிக்க"
+    view_post: "பதிவைப் பார்க்க"
+    editor_note: "ஆசிரியர் குறிப்பு"
+    directory_intro: "இந்த மாதம் சேகரிக்கப்பட்ட பிற தொடர்புடைய செய்திகளும் பதிவுகளும்."
+    footer_unsub: "அறப்போர் இயக்கச் செய்திகளுக்குப் பதிவு செய்ததால் இந்த மின்னஞ்சலைப் பெறுகிறீர்கள். நிறுத்த 'unsubscribe' என்று பதில் அனுப்புங்கள்."
+    footer_contact: "எங்களுக்கு எழுதுங்கள்"
+    follow: "அறப்போரைப் பின்தொடருங்கள்"
+    issue_label: "மாதாந்திர செய்தி மடல்"
+    subject: "உங்கள் அறப்போர் – கடந்த மாதம்: {month_name} {year}"
+    months: [ஜனவரி, பிப்ரவரி, மார்ச், ஏப்ரல், மே, ஜூன், ஜூலை, ஆகஸ்ட், செப்டம்பர், அக்டோபர், நவம்பர், டிசம்பர்]
+    platforms: {x: X, youtube: YouTube, instagram: Instagram, facebook: Facebook}

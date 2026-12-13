@@ -1,0 +1,68 @@
+# Source registry. Each source records HOW it is collected (mechanism).
+# Live status (ok / partial / failed / unavailable, last success, last error) is kept in the database
+# and shown by `arappor health`.
+#
+# mechanism: rss | gnews | gdelt | youtube_rss | last30days | meta_facebook | meta_instagram | notes
+# filter:    keywords (keep only items matching keywords.yaml or mentioning Arappor) | none (keep all)
+# fetch_pages: whether article pages may be fetched for metadata (robots.txt is still checked)
+# params.regional: true for feeds that are already Chennai / Tamil Nadu only (location match not required)
+
+sources:
+  # ---------- Publisher RSS (verified 2026-12-13) ----------
+  - {id: hindu-chennai, name: "The Hindu – Chennai", kind: news, mechanism: rss, publication: The Hindu,
+     url: "https://www.thehindu.com/news/cities/chennai/feeder/default.rss", params: {regional: true}}
+  - {id: hindu-tn, name: "The Hindu – Tamil Nadu", kind: news, mechanism: rss, publication: The Hindu,
+     url: "https://www.thehindu.com/news/national/tamil-nadu/feeder/default.rss", params: {regional: true}}
+  - {id: toi-chennai, name: "Times of India – Chennai", kind: news, mechanism: rss, publication: The Times of India,
+     url: "https://timesofindia.indiatimes.com/rssfeeds/2950623.cms", params: {regional: true}}
+  - {id: tnie-chennai, name: "New Indian Express – Chennai", kind: news, mechanism: rss, publication: The New Indian Express,
+     url: "https://www.newindianexpress.com/cities/chennai/rssfeed/?id=182&getXmlFeed=true", params: {regional: true}}
+  - {id: dtnext, name: "DT Next", kind: news, mechanism: rss, publication: DT Next,
+     url: "https://www.dtnext.in/stories.rss", params: {regional: true}}
+  - {id: ie-chennai, name: "Indian Express – Chennai", kind: news, mechanism: rss, publication: The Indian Express,
+     url: "https://indianexpress.com/section/cities/chennai/feed/", params: {regional: true}}
+  - {id: federal, name: "The Federal", kind: news, mechanism: rss, publication: The Federal,
+     url: "https://thefederal.com/feed"}
+
+  # ---------- Arappor's own record ----------
+  - {id: arappor-site, name: "arappor.org", kind: arappor, mechanism: rss, publication: Arappor Iyakkam,
+     url: "https://arappor.org/feed/", filter: none}
+  - {id: notes, name: "Arappor activity notes (notes/YYYY-MM.md)", kind: arappor, mechanism: notes,
+     publication: Arappor record, filter: none, fetch_pages: false}
+
+  # ---------- Google News RSS, one per publisher domain ----------
+  # Queries are built from keywords.yaml: Arappor names, and each topic group combined with Tamil Nadu locations.
+  - {id: gnews-thehindu, name: "Google News – The Hindu", kind: news, mechanism: gnews, params: {domains: [thehindu.com], lang: en}}
+  - {id: gnews-toi, name: "Google News – Times of India", kind: news, mechanism: gnews, params: {domains: [timesofindia.indiatimes.com], lang: en}}
+  - {id: gnews-tnie, name: "Google News – New Indian Express", kind: news, mechanism: gnews, params: {domains: [newindianexpress.com], lang: en}}
+  - {id: gnews-dtnext, name: "Google News – DT Next", kind: news, mechanism: gnews, params: {domains: [dtnext.in], lang: en}}
+  - {id: gnews-indianexpress, name: "Google News – Indian Express", kind: news, mechanism: gnews, params: {domains: [indianexpress.com], lang: en}}
+  - {id: gnews-federal, name: "Google News – The Federal", kind: news, mechanism: gnews, params: {domains: [thefederal.com], lang: en}}
+  # The News Minute: its RSS returns one item and its robots.txt blocks the "Claude" agent -> Google News only, never fetch pages.
+  - {id: gnews-thenewsminute, name: "Google News – The News Minute", kind: news, mechanism: gnews, fetch_pages: false, params: {domains: [thenewsminute.com], lang: en}}
+  - {id: gnews-southfirst, name: "Google News – The South First", kind: news, mechanism: gnews, params: {domains: [thesouthfirst.com], lang: en}}
+  - {id: gnews-legal, name: "Google News – LiveLaw / Bar & Bench", kind: news, mechanism: gnews, params: {domains: [livelaw.in, barandbench.com], lang: en}}
+  - {id: gnews-any-en, name: "Google News – any outlet (Arappor mentions)", kind: news, mechanism: gnews, params: {domains: [], lang: en, arappor_only: true}}
+  # Tamil-language press
+  - {id: gnews-hindutamil, name: "Google News – Hindu Tamil Thisai", kind: news, mechanism: gnews, params: {domains: [hindutamil.in], lang: ta}}
+  - {id: gnews-dinamani, name: "Google News – Dinamani", kind: news, mechanism: gnews, params: {domains: [dinamani.com], lang: ta}}
+  - {id: gnews-dinamalar, name: "Google News – Dinamalar", kind: news, mechanism: gnews, params: {domains: [dinamalar.com], lang: ta}}
+  - {id: gnews-dailythanthi, name: "Google News – Daily Thanthi", kind: news, mechanism: gnews, params: {domains: [dailythanthi.com], lang: ta}}
+  - {id: gnews-vikatan, name: "Google News – Vikatan", kind: news, mechanism: gnews, params: {domains: [vikatan.com], lang: ta}}
+  - {id: gnews-puthiyathalaimurai, name: "Google News – Puthiya Thalaimurai", kind: news, mechanism: gnews, params: {domains: [puthiyathalaimurai.com], lang: ta}}
+  - {id: gnews-any-ta, name: "Google News – any Tamil outlet (Arappor mentions)", kind: news, mechanism: gnews, params: {domains: [], lang: ta, arappor_only: true}}
+
+  # ---------- GDELT DOC 2.0 (backup sweep; max 1 request / 5 s) ----------
+  - {id: gdelt-in, name: "GDELT – Indian outlets", kind: news, mechanism: gdelt, params: {sourcecountry: IN}}
+
+  # ---------- Arappor social accounts (official links from arappor.org) ----------
+  # youtube.com/c/Arappor resolves to UCqZF1FGOuwgWANoIIof8Ohg (verified 2026-12-14).
+  # (@ArapporIyakkam resolves to a different channel, UCBVOSJuMLdu9OlCBBJJruGw — not listed on arappor.org, so not monitored.)
+  - {id: youtube-arappor, name: "YouTube – Arappor Iyakkam", kind: social, mechanism: youtube_rss, platform: youtube,
+     account: Arappor, filter: none, fetch_pages: false, params: {channel_id: UCqZF1FGOuwgWANoIIof8Ohg}}
+  - {id: last30days-x, name: "X – @Arappor (via last30days)", kind: social, mechanism: last30days, platform: x,
+     account: Arappor, filter: none, fetch_pages: false, params: {topic: "Arappor Iyakkam", x_handle: Arappor, plan: config/last30days-plan.json}}
+  - {id: meta-facebook, name: "Facebook – facebook.com/Arappor", kind: social, mechanism: meta_facebook, platform: facebook,
+     account: Arappor, filter: none, fetch_pages: false}
+  - {id: meta-instagram, name: "Instagram – @arapporiyakkam", kind: social, mechanism: meta_instagram, platform: instagram,
+     account: arapporiyakkam, filter: none, fetch_pages: false}

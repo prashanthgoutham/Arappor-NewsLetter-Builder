@@ -1,0 +1,14 @@
+# When sources are scanned. After editing, run:  arappor schedule install
+# days: day numbers of the month, and/or "last" for the final day of each month.
+#       A day past a month's end (e.g. 31 in November) runs on that month's last day.
+# times: 24-hour HH:MM in the timezone below. One Windows scheduled task is created per time.
+# sources: all, or a list of source ids from sources.yaml
+# newsletter_mode: manual (the issue is always built with Claude and approved by a person)
+# period: calendar_month (the reporting period of each issue)
+
+days: [1, 5, 10, 15, 20, 25, last]
+times: ["06:30"]
+timezone: Asia/Kolkata
+sources: all
+newsletter_mode: manual
+period: calendar_month

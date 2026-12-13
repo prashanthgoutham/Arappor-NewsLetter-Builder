@@ -1,0 +1,61 @@
+# Keyword dictionary. Edit freely (or ask Claude: "add <term> to <topic>").
+# Latin-script terms match whole words, case-insensitive. Tamil terms match as substrings.
+# An item is relevant when it mentions Arappor, OR matches a topic AND (a location below OR comes from a regional feed).
+
+arappor_names:
+  - Arappor
+  - Arappor Iyakkam
+  - அறப்போர்
+  - Jayaram Venkatesan
+  - ஜெயராம் வெங்கடேசன்
+
+topics:
+  corruption_procurement:
+    [corruption, graft, bribe, bribery, kickback, DVAC, "Directorate of Vigilance", vigilance, Lokayukta,
+     procurement, tender, tenders, e-tender, "offline tender", contractor, "contract award", "bid rigging", cartel,
+     ஊழல், லஞ்சம், டெண்டர், ஒப்பந்ததாரர், "லஞ்ச ஒழிப்பு"]
+  transparency_rti:
+    [RTI, "Right to Information", transparency, accountability, "information commission", whistleblower,
+     "தகவல் அறியும் உரிமை", வெளிப்படைத்தன்மை]
+  municipal_governance:
+    [corporation, "Greater Chennai Corporation", GCC, municipality, "urban local body", councillor, ward, mayor,
+     "Tambaram Corporation", "Avadi Corporation", CMDA, "property tax", மாநகராட்சி, நகராட்சி, கவுன்சிலர்]
+  water_sewage:
+    [sewage, sewer, STP, "sewage treatment", "pumping station", Metrowater, CMWSSB, "drinking water", "water supply",
+     desalination, "storm water drain", SWD, flooding, கழிவுநீர், குடிநீர், "மழைநீர் வடிகால்"]
+  solid_waste:
+    [garbage, "solid waste", landfill, "dump yard", Kodungaiyur, Perungudi, "biomining", "waste management", குப்பை]
+  roads_transport:
+    [road, roads, pothole, potholes, flyover, "Metro Rail", CMRL, MTC, bus, "public transport", highway, NHAI,
+     சாலை, மேம்பாலம்]
+  lakes_wetlands:
+    [lake, lakes, wetland, wetlands, marsh, Pallikaranai, "water body", "water bodies", Adyar, Cooum, "Buckingham Canal",
+     ஏரிகள், நீர்நிலை, "சதுப்பு நிலம்"]
+  environment:
+    [pollution, TNPCB, "pollution control", Ennore, "environmental clearance", "sand mining", quarry, mining, mangrove,
+     "coastal regulation", CRZ, மாசு, "மணல் கொள்ளை", கல்குவாரி]
+  health_sanitation:
+    [sanitation, "public health", hospital, "manual scavenging", toilets, mosquito, dengue, சுகாதாரம், மருத்துவமனை]
+  land_encroachment:
+    [encroachment, encroachments, "land grab", poramboke, patta, "temple land", "government land", eviction,
+     ஆக்கிரமிப்பு, பட்டா, புறம்போக்கு]
+  public_expenditure:
+    [CAG, audit, "public money", expenditure, budget, "cost escalation", overpriced, "inflated cost", "revenue loss",
+     "நிதி இழப்பு", தணிக்கை]
+  education_institutions:
+    ["government school", university, "teacher education", college, affiliation, "school education", TNPSC,
+     recruitment, பல்கலைக்கழகம், "அரசுப் பள்ளி"]
+  police_human_rights:
+    [police, custodial, "custodial death", "human rights", "false case", "false cases", FIR, காவல்துறை, "பொய் வழக்கு"]
+  courts_investigations:
+    ["Madras High Court", "High Court", "Supreme Court", chargesheet, "charge sheet", prosecution, "sanction for prosecution",
+     PIL, "public interest litigation", "contempt", ED, CBI, "உயர் நீதிமன்றம்", "உச்ச நீதிமன்றம்", குற்றப்பத்திரிகை]
+
+locations:
+  [Chennai, Madras, Tambaram, Avadi, Tiruvottiyur, Pallavaram, Chengalpattu, Kancheepuram, Tiruvallur, Ennore,
+   Velachery, Sholinganallur, Porur, Madhavaram, "Tamil Nadu", TN, Coimbatore, Madurai, Tiruchi, Trichy, Salem,
+   Tirunelveli, Vellore, Erode, Tiruppur, Thoothukudi, Thanjavur, Cuddalore, Villupuram, Krishnagiri, Dharmapuri,
+   Namakkal, Karur, Dindigul, Theni, Virudhunagar, Ramanathapuram, Sivaganga, Pudukkottai, Nagapattinam,
+   Tiruvarur, Kanniyakumari, Nilgiris, Ranipet, Tirupattur, Kallakurichi, Tenkasi, Perambalur, Ariyalur, Mayiladuthurai,
+   Secretariat, "Fort St George",
+   சென்னை, தாம்பரம், ஆவடி, தமிழ்நாடு, தமிழக, கோவை, மதுரை, திருச்சி, சேலம், நெல்லை]
