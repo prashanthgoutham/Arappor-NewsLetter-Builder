@@ -287,7 +287,7 @@ def cmd_rescore(a):
     n = scan.rescore(conn, cfg)
     if a.resolve:
         from .connectors import gnews
-        r = scan.resolve_pending(conn, gnews.resolve, a.resolve)
+        r = scan.resolve_pending(conn, gnews.resolver_for(scan.make_client()), a.resolve)
         _out(f"Resolved {r} Google News links.")
     total = conn.execute("select count(*) from articles where relevant=1").fetchone()[0]
     _out(f"Relevance recomputed: {n} articles changed; {total} relevant in total.")

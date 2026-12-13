@@ -248,3 +248,11 @@ def test_polite_client_wraps_any_httpx_error(monkeypatch):
     c._client = Boom()
     with pytest.raises(FetchError):
         c.get("https://a.in/x")
+
+
+def test_items_with_non_web_links_are_not_stored(cfg, conn, fakes):
+    fakes["ok"] = [art("Arappor flags STP tender in Chennai", "javascript:alert(1)"),
+                   art("Arappor flags another tender in Chennai", "https://a.in/2")]
+    out = scan.run_scan(_cfg(cfg, src("s1", "fake_ok")), conn, PoliteClient(), until=T0.replace(day=12))
+    urls = [r[0] for r in conn.execute("select url from articles")]
+    assert urls == ["https://a.in/2"] and out[0].new == 1

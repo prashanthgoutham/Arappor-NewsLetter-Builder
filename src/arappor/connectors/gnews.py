@@ -80,6 +80,14 @@ def resolve(google_url: str) -> tuple[str, str]:
     return google_url, "unresolved"
 
 
+def resolver_for(client):
+    """resolve(), paced by the client's Google News rate limit (the decoder makes its own requests)."""
+    def resolve_paced(google_url: str) -> tuple[str, str]:
+        client.wait("news.google.com")
+        return resolve(google_url)
+    return resolve_paced
+
+
 @register("gnews")
 def fetch(source, since, until, ctx) -> FetchResult:
     lang = source.params.get("lang", "en")

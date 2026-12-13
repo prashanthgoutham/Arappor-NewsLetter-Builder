@@ -27,7 +27,8 @@ class PoliteClient:
         self._last: dict[str, float] = {}
         self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
 
-    def _wait(self, host: str) -> None:
+    def wait(self, host: str) -> None:
+        """Block until this host's minimum interval since the last request has passed."""
         interval = self.min_interval.get(host, self.default_interval)
         last = self._last.get(host)
         if last is not None:
@@ -41,7 +42,7 @@ class PoliteClient:
         headers = {"User-Agent": USER_AGENT, **kw.pop("headers", {})}
         last_problem = ""
         for attempt in range(self.retries):
-            self._wait(host)
+            self.wait(host)
             try:
                 resp = self._client.get(url, headers=headers, **kw)
             except (httpx.TransportError, httpx.TimeoutException) as e:

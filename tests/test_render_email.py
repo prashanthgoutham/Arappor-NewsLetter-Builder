@@ -311,3 +311,11 @@ def test_directory_shows_editor_picks_even_if_not_keyword_relevant(world):
     issue.approve(conn, "2026-11", "selection", None, "Editor")
     html = _render(world).html
     assert "https://www.vikatan.com/x1" in html[html.index("<!-- section:directory -->"):]
+
+
+def test_render_refuses_script_links(world):
+    conn, refs = world["conn"], world["refs"]
+    conn.execute("update social_posts set post_url='javascript:alert(1)' where id=?", (int(refs["s"][1:]),))
+    conn.commit()
+    with pytest.raises(remail.RenderError, match="javascript:"):
+        _render(world)

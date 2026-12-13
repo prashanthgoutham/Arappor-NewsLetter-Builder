@@ -103,3 +103,32 @@ def test_gnews_unresolved_kept(monkeypatch):
 def test_gnews_resolve_success(monkeypatch):
     monkeypatch.setattr(gnews, "gnewsdecoder", lambda u, **k: {"success": True, "decoded_url": "https://pub.in/a"})
     assert gnews.resolve("https://news.google.com/rss/articles/XYZ") == ("https://pub.in/a", "resolved")
+
+
+def test_gnews_decoder_waits_for_the_google_news_rate_limit(monkeypatch):
+    calls = []
+
+    class Client:
+        def wait(self, host):
+            calls.append(("wait", host))
+
+    monkeypatch.setattr(gnews, "gnewsdecoder", lambda u, **k: calls.append(("decode", u)) or
+                        {"success": True, "decoded_url": "https://pub.in/a"})
+    resolve = gnews.resolver_for(Client())
+    resolve("https://news.google.com/rss/articles/A")
+    resolve("https://news.google.com/rss/articles/B")
+    assert calls == [("wait", "news.google.com"), ("decode", "https://news.google.com/rss/articles/A"),
+                     ("wait", "news.google.com"), ("decode", "https://news.google.com/rss/articles/B")]
+
+
+def test_polite_client_wait_spaces_requests_per_host():
+    from arappor.http import PoliteClient
+    c = PoliteClient(min_interval={"news.google.com": 2.0})
+    clock = [100.0]
+    slept = []
+    c._now = lambda: clock[0]
+    c._sleep = lambda s: slept.append(s)
+    c.wait("news.google.com")
+    clock[0] += 0.5
+    c.wait("news.google.com")
+    assert slept == [1.5]

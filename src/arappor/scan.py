@@ -152,6 +152,8 @@ def store_items(conn, cfg: Config, source: SourceConfig, items: list[Item], reso
     budget = budget if budget is not None else [300]
     new = 0
     for it in items:
+        if not (it.url or "").lower().startswith(("https://", "http://")):
+            continue  # javascript:, data: and other non-web links never enter the database
         if it.kind == "social":
             new += _store_social(conn, it, source)
         else:
@@ -176,6 +178,7 @@ def run_scan(cfg: Config, conn: sqlite3.Connection, client: PoliteClient, source
     _sync_sources(conn, cfg)
     until = until or now_ist()
     budget = [resolve_budget]
+    resolver = resolver or gnews.resolver_for(client)
     ctx = Ctx(client=client, config=cfg)
     outcomes: list[ScanOutcome] = []
     for src in cfg.sources:
@@ -211,7 +214,7 @@ def run_scan(cfg: Config, conn: sqlite3.Connection, client: PoliteClient, source
         conn.commit()
         outcomes.append(ScanOutcome(src.id, res.status, len(res.items), new, msg))
     if budget[0] > 0:  # spend what is left of the decode budget on links earlier scans could not resolve
-        n = resolve_pending(conn, resolver or gnews.resolve, budget[0])
+        n = resolve_pending(conn, resolver, budget[0])
         if progress and n:
             progress(f"resolved {n} earlier Google News links")
     return outcomes

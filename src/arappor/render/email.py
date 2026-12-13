@@ -4,6 +4,7 @@ from __future__ import annotations
 import html as htmllib
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -28,6 +29,9 @@ FONTS = {
 COLORS = {"red": "#A50A05", "deep": "#5C0603", "page": "#EEF0F2", "ink": "#20262E", "muted": "#5B6570",
           "rule": "#D9DDE1", "tint": "#FBF1F0", "watch": "#A86A12", "watch_tint": "#FBF5EA", "foot": "#F6F7F8"}
 PLATFORMS = {"x": "X", "youtube": "YouTube", "instagram": "Instagram", "facebook": "Facebook"}
+
+
+UNSAFE_HREF = re.compile(r'''href\s*=\s*["\']\s*((?:javascript|vbscript|data):[^"\']{0,40})''', re.I)
 
 
 class RenderError(Exception):
@@ -194,6 +198,10 @@ def render_email(conn, cfg, month: str, lang: str, final: bool, outdir: Path) ->
     tpl = env.get_template("email.html.j2")
     ctx, warnings = build_context(conn, cfg, month, lang, final, outdir)
     html = tpl.render(**ctx)
+    unsafe = UNSAFE_HREF.search(html)
+    if unsafe:
+        raise RenderError(f"refusing to render a link that runs code or embeds data ({unsafe.group(1)}…); "
+                          "fix or remove that source in the database")
     size = len(html.encode("utf-8"))
     compact = None
     if size > SIZE_LIMIT:
