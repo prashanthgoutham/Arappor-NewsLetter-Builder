@@ -1,0 +1,8 @@
+.env
+data/
+issues/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.superpowers/
