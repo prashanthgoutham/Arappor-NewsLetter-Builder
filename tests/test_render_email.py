@@ -285,3 +285,17 @@ def test_directory_refs_must_exist(world):
     sel = issue.load_selection(world["conn"], "2026-11")
     sel["directory_refs"] = ["a999"]
     assert any("a999" in e for e in issue.validate_selection(world["conn"], sel))
+
+
+def test_letterbox_bars_are_trimmed_from_thumbnails(tmp_path):
+    """YouTube hqdefault thumbnails are 4:3 with black bars around a 16:9 picture."""
+    import io
+    from PIL import Image
+    from arappor.render import images
+    im = Image.new("RGB", (480, 360), (0, 0, 0))
+    im.paste(Image.new("RGB", (480, 270), (200, 30, 30)), (0, 45))
+    buf = io.BytesIO(); im.save(buf, "JPEG", quality=95)
+    out = tmp_path / "t.jpg"
+    assert images._save_jpeg(buf.getvalue(), out) == (480, 270)
+    plain = io.BytesIO(); Image.new("RGB", (400, 300), (10, 10, 10)).save(plain, "JPEG")
+    assert images._save_jpeg(plain.getvalue(), out) == (400, 300)  # a dark photo is not cropped away

@@ -40,9 +40,26 @@ def download(url: str) -> bytes | None:
         return None
 
 
+def _trim_letterbox(im: Image.Image) -> Image.Image:
+    """Crop near-black bars above and below the picture (YouTube's 4:3 hqdefault thumbnails)."""
+    grey = im.convert("L")
+    w, h = grey.size
+    def dark(y):
+        return grey.crop((0, y, w, y + 1)).getextrema()[1] < 24
+    top = 0
+    while top < h // 4 and dark(top):
+        top += 1
+    bottom = h
+    while bottom > h - h // 4 and dark(bottom - 1):
+        bottom -= 1
+    if (top < 4 and h - bottom < 4) or dark(top) or dark(bottom - 1):
+        return im  # no bars, or the whole picture is dark: leave it alone
+    return im.crop((0, top, w, bottom))
+
+
 def _save_jpeg(data: bytes, path: Path) -> tuple[int, int] | None:
     try:
-        im = Image.open(io.BytesIO(data)).convert("RGB")
+        im = _trim_letterbox(Image.open(io.BytesIO(data)).convert("RGB"))
     except Exception:
         return None
     if im.width > MAX_W:
