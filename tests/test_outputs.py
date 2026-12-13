@@ -117,3 +117,32 @@ def test_pdf_missing_edge_is_clear(tmp_path, monkeypatch):
     from arappor.render.email import RenderError
     with pytest.raises(RenderError, match="Edge"):
         docs.render_pdf(tmp_path / "a.html", tmp_path / "a.pdf")
+
+
+def test_draft_render_does_not_bundle_and_preview_comes_first(world, monkeypatch):
+    """I3: drafts are never bundled; the bundle (final only) contains the current preview."""
+    from arappor import commands
+    cfg, conn = world["cfg"], world["conn"]
+    issue.save_issue(conn, "2026-11", "en", _doc(world["refs"]))
+    commands.render_language(cfg, conn, "2026-11", "en", final=False, formats=("eml", "csv", "research", "bundle"))
+    assert not (cfg.root / "issues" / "2026-11" / "bundle.zip").exists()
+    issue.approve(conn, "2026-11", "copy", "en", "Editor")
+    cfg.newsletter["image_base_url"] = "https://arappor.org/n/"
+    commands.render_language(cfg, conn, "2026-11", "en", final=True, formats=("eml", "csv", "research", "bundle"))
+    names = zipfile.ZipFile(cfg.root / "issues" / "2026-11" / "bundle.zip").namelist()
+    assert "en/newsletter-preview.html" in names and "en/newsletter.html" in names
+
+
+def test_docx_cites_records_as_text_and_has_cover_sources(world, tmp_path):
+    from .helpers import add_article
+    rec = add_article(world["conn"], "Writ petition filed", "arappor-record:WP 1234/2026", "2026-11-20T10:00:00+05:30",
+                      publication="Arappor record", source_id="notes")
+    d = _doc(world["refs"])
+    d["cover"]["refs"] = [rec]
+    _render(world)
+    issue.save_issue(world["conn"], "2026-11", "en", d)
+    path = docs.render_docx(world["conn"], world["cfg"], issue.load_issue(world["conn"], "2026-11", "en"),
+                            world["out"] / "newsletter-images", tmp_path / "n.docx")
+    dx = Document(path)
+    assert not any(r.target_ref.startswith("arappor-record:") for r in dx.part.rels.values() if "hyperlink" in r.reltype)
+    assert "Arappor record: WP 1234/2026" in "\n".join(p.text for p in dx.paragraphs)

@@ -114,21 +114,21 @@ def render_language(cfg, conn, month, lang, final, formats=("pdf", "docx", "eml"
     if res.compact_html:
         written["compact"] = out / "newsletter-compact.html"
         written["compact"].write_text(res.compact_html, encoding="utf-8")
-    try:
-        from .render import outputs
-    except ImportError:  # outputs module arrives with task 10
-        outputs = None
-    if outputs is not None:
-        written.update(outputs.write_all(conn, cfg, month, lang, res, out, base, formats))
+    from .render import outputs
+    doc_formats = [f for f in formats if f not in ("bundle",)]
+    written.update(outputs.write_all(conn, cfg, month, lang, res, out, base, doc_formats))
     links = {k: (p.name if p.parent == out else f"../{p.name}") for k, p in written.items()
-             if k in ("pdf", "docx", "eml", "csv", "bundle")}
+             if k in ("pdf", "docx", "eml", "csv")}
     if "compact" in written:
         links["compact email"] = written["compact"].name
     written["preview"] = out / "newsletter-preview.html"
     written["preview"].write_text(remail.render_preview(res, month, lang, links), encoding="utf-8")
-    res.warnings += [f"email check: {p}" for p in check_email_html(res.html, final=final)]
     if final:
         issue.mark_rendered(conn, month, lang)
+        if "bundle" in formats:  # only finals are bundled, and only once the preview is written
+            from .render import bundle
+            written["bundle"] = bundle.make_bundle(cfg, month, conn)
+    res.warnings += [f"email check: {p}" for p in check_email_html(res.html, final=final)]
     return out, res, written
 
 
@@ -165,7 +165,7 @@ def cmd_bundle(a):
     base = issue_dir(cfg, a.month)
     outputs.write_sources_csv(conn, a.month, base / "newsletter-sources.csv")
     outputs.write_research_md(conn, cfg, a.month, base / "newsletter-research.md")
-    z = bundle.make_bundle(cfg, a.month)
+    z = bundle.make_bundle(cfg, a.month, conn)
     _out(f"Wrote {z} ({z.stat().st_size // 1024} KB)")
     return 0
 
@@ -279,3 +279,23 @@ def _register_skill(sub):
     s = sub.add_parser("skill", help="install the Claude skill into ~/.claude/skills/arappor-newsletter")
     s.add_argument("action", choices=["install"])
     s.set_defaults(fn=cmd_skill)
+
+
+def cmd_rescore(a):
+    from . import scan
+    cfg, conn = _ctx()
+    n = scan.rescore(conn, cfg)
+    if a.resolve:
+        from .connectors import gnews
+        r = scan.resolve_pending(conn, gnews.resolve, a.resolve)
+        _out(f"Resolved {r} Google News links.")
+    total = conn.execute("select count(*) from articles where relevant=1").fetchone()[0]
+    _out(f"Relevance recomputed: {n} articles changed; {total} relevant in total.")
+    return 0
+
+
+@extra
+def _register_rescore(sub):
+    s = sub.add_parser("rescore", help="recompute article relevance after changing keywords (and retry unresolved links)")
+    s.add_argument("--resolve", type=int, default=0, metavar="N", help="also retry up to N unresolved Google News links")
+    s.set_defaults(fn=cmd_rescore)

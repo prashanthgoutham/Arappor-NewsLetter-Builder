@@ -56,4 +56,9 @@ def fetch(source, since, until, ctx) -> FetchResult:
     if resp.status_code >= 400:
         return FetchResult(source.id, "failed", message=f"HTTP {resp.status_code} from {source.url}")
     items = parse_feed(resp.content, source, since, until)
+    dates = [d for d in (parse_date(e.get("published") or e.get("updated")) for e in feedparser.parse(resp.content).entries) if d]
+    oldest = min(dates) if dates else None
+    if oldest and oldest > since:
+        return FetchResult(source.id, "partial", items, message=f"{len(items)} items in window; the feed only reaches back "
+                                                               f"to {oldest.isoformat(timespec='minutes')}")
     return FetchResult(source.id, "ok", items, message=f"{len(items)} items in window")

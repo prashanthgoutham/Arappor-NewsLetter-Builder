@@ -121,7 +121,10 @@ def test_gnews_items_resolved_once_within_budget(cfg, conn, fakes):
     assert rows["1"]["canonical_url"] == "https://pub.in/story-1" and rows["1"]["canonical_status"] == "resolved"
     assert rows["3"]["canonical_status"] == "unresolved" and rows["3"]["canonical_url"].startswith("https://news.google.com/")
     scan.run_scan(c, conn, PoliteClient(), until=T0.replace(day=11), resolver=resolver, resolve_budget=5)
-    assert len(calls) == 2  # already-stored Google links are not decoded again
+    # resolved links are not decoded again; the one left unresolved is retried with the spare budget
+    assert calls == ["https://news.google.com/rss/articles/1", "https://news.google.com/rss/articles/2",
+                     "https://news.google.com/rss/articles/3"]
+    assert conn.execute("select count(*) from articles where canonical_status='unresolved'").fetchone()[0] == 0
 
 
 def test_no_write_lock_held_while_resolving_links(cfg, conn, fakes):
@@ -171,3 +174,77 @@ def test_enrich_skips_robots_disallowed_and_no_fetch_sources(cfg, conn):
     assert fetched == ["https://ok.in/a"] and n == 1
     row = conn.execute("select description, author from articles where canonical_url='https://ok.in/a'").fetchone()
     assert row["description"] == "Desc here" and row["author"] == "A. Reporter"
+
+
+# ---------------------------------------------------------------- final-review fixes
+
+def test_search_query_match_alone_is_not_relevant(cfg, conn, fakes):
+    """C1: a Google News/GDELT hit for (topic) (Chennai OR "Tamil Nadu") can match the site's navigation; the
+    title/description must show a TN place or Arappor (or the outlet must be regional)."""
+    off = art("Mexican drug kingpin dies at 80", "https://a.in/m", query_topics=["corruption_procurement"])
+    on = art("Corruption case: Chennai Corporation engineer suspended", "https://a.in/c", query_topics=["corruption_procurement"])
+    fakes["ok"] = [off, on]
+    scan.run_scan(_cfg(cfg, src("gn", "fake_ok")), conn, PoliteClient(), until=T0)
+    rel = {r["canonical_url"]: r["relevant"] for r in conn.execute("select canonical_url, relevant from articles")}
+    assert rel == {"https://a.in/m": 0, "https://a.in/c": 1}
+
+
+def test_rescore_recomputes_relevance(cfg, conn):
+    from .helpers import add_article
+    ref = add_article(conn, "Mexican drug kingpin dies at 80", "https://a.in/m", "2026-11-04T10:00:00+05:30",
+                      source_id="gnews-thehindu")
+    assert scan.rescore(conn, cfg) >= 1
+    assert conn.execute("select relevant from articles where id=?", (int(ref[1:]),)).fetchone()[0] == 0
+
+
+def test_partial_does_not_advance_last_success(cfg, conn, monkeypatch):
+    """I1: a partial result (some queries failed) must leave the watermark so the next scan re-covers the gap."""
+    def partial(src, since, until, ctx):
+        it = art("Arappor complaint", "https://a.in/p")
+        it.published_at = T0.replace(day=13)
+        return FetchResult(src.id, "partial", [it], message="14 of 15 queries failed (429)")
+    monkeypatch.setitem(REGISTRY, "fake_partial", partial)
+    conn.execute("insert into sources(id,last_success_at) values('gp','2026-11-01T00:00:00+05:30')")
+    scan.run_scan(_cfg(cfg, src("gp", "fake_partial")), conn, PoliteClient(), until=T0.replace(day=14))
+    assert conn.execute("select last_success_at from sources where id='gp'").fetchone()[0] == "2026-11-01T00:00:00+05:30"
+
+
+def test_store_failure_is_recorded_and_others_continue(cfg, conn, fakes, monkeypatch):
+    """I10: an error while storing one source's items must not abort the scan."""
+    monkeypatch.setitem(REGISTRY, "fake_badurl",
+                        lambda s, a, b, c: FetchResult(s.id, "ok", [art("Arappor x", "https://[news.example/a")]))
+    fakes["ok"] = [art("Arappor RTI reply", "https://a.in/2")]
+    out = {o.source_id: o for o in scan.run_scan(_cfg(cfg, src("bad", "fake_badurl"), src("good", "fake_ok")),
+                                                 conn, PoliteClient(), until=T0)}
+    assert out["bad"].status == "failed" and "storing" in out["bad"].message
+    assert out["good"].status == "ok"
+
+
+def test_unresolved_google_links_are_retried_and_merged(cfg, conn, fakes):
+    """I7: links left unresolved (budget spent) are retried later; a duplicate of an existing article is merged."""
+    g = "https://news.google.com/rss/articles/1"
+    fakes["ok"] = [art("Arappor story 1", g, google_url=g, query_arappor=True, canonical_status="pending"),
+                   art("Arappor story 1", "https://pub.in/story-1")]
+    for i in fakes["ok"]:
+        i.via = "gnews"
+    scan.run_scan(_cfg(cfg, src("g", "fake_ok")), conn, PoliteClient(), until=T0,
+                  resolver=lambda u: ("https://pub.in/story-1", "resolved"), resolve_budget=0)
+    assert conn.execute("select count(*) from articles").fetchone()[0] == 2
+    n = scan.resolve_pending(conn, lambda u: ("https://pub.in/story-1", "resolved"), budget=5)
+    assert n == 1
+    rows = conn.execute("select canonical_url, alt_url from articles").fetchall()
+    assert [tuple(r) for r in rows] == [("https://pub.in/story-1", g)]
+
+
+def test_polite_client_wraps_any_httpx_error(monkeypatch):
+    """I10: TooManyRedirects / InvalidURL are not transport errors but must not escape as crashes."""
+    from arappor.http import FetchError
+    c = PoliteClient(retries=1)
+    c._sleep = lambda s: None
+
+    class Boom:
+        def get(self, *a, **k):
+            raise httpx.TooManyRedirects("loop")
+    c._client = Boom()
+    with pytest.raises(FetchError):
+        c.get("https://a.in/x")

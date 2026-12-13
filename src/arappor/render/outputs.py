@@ -105,13 +105,11 @@ def write_all(conn, cfg, month, lang, res, out: Path, base: Path, formats) -> di
             res.warnings.append(str(e))
     if "docx" in formats:
         doc = issue_mod.load_issue(conn, month, lang)
-        written["docx"] = docs.render_docx(conn, cfg, doc, images_dir, out / "newsletter.docx", res.images)
+        written["docx"] = docs.render_docx(conn, cfg, doc, images_dir, out / "newsletter.docx", res.images, draft=not res.final)
     if "eml" in formats:
         written["eml"] = eml.render_eml(res.html, res.images, images_dir, out / "newsletter.eml", res.subject)
     if "csv" in formats:
         written["csv"] = write_sources_csv(conn, month, base / "newsletter-sources.csv")
     if "research" in formats:
         written["research"] = write_research_md(conn, cfg, month, base / "newsletter-research.md")
-    if "bundle" in formats:
-        written["bundle"] = bundle.make_bundle(cfg, month)
     return written

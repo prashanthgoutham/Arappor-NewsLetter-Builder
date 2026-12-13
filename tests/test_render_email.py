@@ -60,8 +60,9 @@ def _jpeg():
 def _doc(refs, lang="en", sections=SECTIONS):
     return {"month": "2026-11", "language": lang,
             "cover": {"story_id": 1, "kicker": "Cover story", "headline": "The cover headline", "dek": "Dek line",
-                      "intro": "First paragraph.\n\nSecond paragraph.", "image_ref": refs["s"]},
-            "sections": [{"key": k, "stories": [_story(i + 1, [refs["a"], refs["b"]])]} for i, k in enumerate(sections)],
+                      "intro": "First paragraph.\n\nSecond paragraph.", "image_ref": refs["s"],
+                      "refs": [refs["a"], refs["s"]]},
+            "sections": [{"key": k, "stories": [_story(SECTIONS.index(k) + 1, [refs["a"], refs["b"]])]} for k in sections],
             "social": [{"ref": refs["s"], "context": "Our video explainer"}], "editor_note": ""}
 
 
@@ -190,3 +191,61 @@ def test_permitted_publisher_photo_can_be_used(world):
     issue.save_issue(conn, "2026-11", "en", d)
     html = remail.render_email(conn, world["cfg"], "2026-11", "en", final=False, outdir=world["out"]).html
     assert "Photo: The Hindu" in html and 'alt="Sewage outfall"' in html
+
+
+# ---------------------------------------------------------------- final-review fixes
+
+def test_draft_is_visibly_marked_and_final_is_not(world):
+    """I3: an unapproved edition must not look sendable."""
+    draft = _render(world)
+    assert "DRAFT" in draft.html and draft.subject.startswith("[DRAFT]")
+    world["cfg"].newsletter["image_base_url"] = "https://arappor.org/n/"
+    final = _render(world, final=True, approve=True)
+    assert "DRAFT" not in final.html and not final.subject.startswith("[DRAFT]")
+
+
+def test_cover_has_source_links(world):
+    """I4"""
+    html = _render(world).html
+    cover = html[html.index("<!-- cover -->"):html.index("<!-- numbers -->")]
+    assert 'href="https://www.thehindu.com/a1"' in cover
+
+
+def test_arappor_record_refs_render_as_text_not_links(world):
+    """I5: notes entries without a web link are cited as 'Arappor record', not as dead links."""
+    from .helpers import add_article
+    rec = add_article(world["conn"], "Writ petition filed", "arappor-record:WP 1234/2026", "2026-11-20T10:00:00+05:30",
+                      publication="Arappor record", source_id="notes")
+    d = _doc(world["refs"])
+    d["sections"][0]["stories"][0]["refs"].append(rec)
+    issue.save_issue(world["conn"], "2026-11", "en", d)
+    html = remail.render_email(world["conn"], world["cfg"], "2026-11", "en", final=False, outdir=world["out"]).html
+    assert 'href="arappor-record:' not in html
+    assert "Arappor record: WP 1234/2026" in html
+
+
+def test_layout_is_fluid_without_style_block(world):
+    """I6: Gmail strips <style> on paste; the wrapper must still shrink and social cards must not sit side by side."""
+    html = _render(world).html
+    no_style = re.sub(r"<style>.*?</style>", "", html, flags=re.S)
+    assert re.search(r'class="wrap" style="width:100%;max-width:600px', no_style)
+    assert 'width="50%"' not in no_style
+
+
+def test_coloured_panels_have_bgcolor_for_outlook(world):
+    html = _render(world).html
+    assert 'bgcolor="#A50A05"' in html and 'bgcolor="#5C0603"' in html
+
+
+def test_non_official_thumbnail_is_credited_to_its_account(world):
+    from arappor.render import images
+    world["conn"].execute("update social_posts set account='SomeChannel' where id=?", (int(world["refs"]["s"][1:]),))
+    src = images._source_for(world["conn"], world["refs"]["s"])
+    assert "SomeChannel" in src[1]
+
+
+def test_preview_offers_compact_copy_when_over_limit(world, monkeypatch):
+    monkeypatch.setattr(remail, "SIZE_LIMIT", 1000)
+    res = _render(world)
+    page = remail.render_preview(res, "2026-11", "en", {})
+    assert "Copy compact newsletter" in page

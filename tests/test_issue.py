@@ -36,7 +36,7 @@ def story(sid, refs, **kw):
 
 def doc(refs, lang="en", **over):
     d = {"month": "2026-11", "language": lang,
-         "cover": {"story_id": 1, "headline": "H", "dek": "D", "intro": "I", "image_ref": None},
+         "cover": {"story_id": 1, "headline": "H", "dek": "D", "intro": "I", "image_ref": None, "refs": [refs["a"]]},
          "sections": [{"key": "major", "stories": [story(1, [refs["a"], refs["b"]])]},
                       {"key": "investigations", "stories": [story(2, [refs["a"]])]}],
          "social": [{"ref": refs["s"], "context": "c"}], "editor_note": ""}
@@ -120,3 +120,57 @@ def test_save_selection_writes_selections_rows(conn, seeded):
     issue.save_selection(conn, "2026-11", sel(seeded))
     rows = conn.execute("select section, position, story_id from selections where month='2026-11' order by section").fetchall()
     assert [tuple(r) for r in rows] == [("cover", 0, 1), ("investigations", 0, 2), ("major", 0, 1)]
+
+
+def _gate1(conn, refs):
+    issue.save_selection(conn, "2026-11", sel(refs))
+    issue.approve(conn, "2026-11", "selection", None, "Editor")
+
+
+def test_issue_must_match_approved_selection(conn, seeded):
+    """I2: the copy may only contain what gate 1 approved."""
+    _gate1(conn, seeded)
+    d = doc(seeded)
+    d["cover"]["story_id"] = 2
+    d["sections"].append({"key": "courts", "stories": [story(2, [seeded["a"]])]})
+    with pytest.raises(issue.IssueError) as e:
+        issue.save_issue(conn, "2026-11", "en", d)
+    assert "cover" in str(e.value) and "courts" in str(e.value)
+
+
+def test_duplicate_section_keys_rejected(conn, seeded):
+    d = doc(seeded)
+    d["sections"].append({"key": "major", "stories": [story(1, [seeded["a"]])]})
+    assert any("more than once" in e for e in issue.validate_issue(conn, d))
+
+
+def test_stories_reimport_resets_approvals(conn, seeded, tmp_path):
+    _gate1(conn, seeded)
+    p = tmp_path / "again.json"
+    p.write_text(json.dumps([{"id": 1, "title": "STP", "status": "concluded", "event_ids": [], "timeline": []},
+                             {"id": 2, "title": "Other", "status": "concluded", "event_ids": [], "timeline": []}]), encoding="utf-8")
+    period.import_stories(conn, "2026-11", p)
+    assert issue.status(conn, "2026-11")["en"]["status"] == "draft"
+
+
+def test_cover_needs_source_refs(conn, seeded):
+    """I4: the cover is the most claim-heavy prose; it needs its own source links."""
+    d = doc(seeded)
+    d["cover"]["refs"] = []
+    assert any("cover" in e and "source" in e for e in issue.validate_issue(conn, d))
+    d["cover"]["refs"] = ["a999"]
+    assert any("a999" in e for e in issue.validate_issue(conn, d))
+
+
+def test_non_official_posts_rejected_as_arappor_social(conn, seeded):
+    """I8: posts by other accounts can't appear as Arappor's posts or be credited to Arappor."""
+    other = add_post(conn, "Someone else's video", "https://www.youtube.com/watch?v=zzzzzzzz", "2026-11-05T10:00:00+05:30",
+                     platform="youtube", account="OtherChannel", official=False)
+    bad = sel(seeded)
+    bad["social_refs"] = [other]
+    assert any(other in e and "Arappor" in e for e in issue.validate_selection(conn, bad))
+    d = doc(seeded)
+    d["social"] = [{"ref": other, "context": "x"}]
+    d["cover"]["image_ref"] = other
+    errs = " ".join(issue.validate_issue(conn, d))
+    assert errs.count(other) >= 2

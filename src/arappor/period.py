@@ -111,6 +111,8 @@ def import_stories(conn, month: str, path: Path) -> int:
         conn.executemany("insert into timeline(month,story_id,date,stage,text,ref) values(?,?,?,?,?,?)",
                          [(month, st["id"], t["date"], t["stage"], t.get("text", ""), t.get("ref")) for t in st.get("timeline", [])])
     conn.commit()
+    from .issue import reset_all
+    reset_all(conn, month)  # statuses and timelines feed the issue and its numbers: approvals must be given again
     return len(stories)
 
 

@@ -105,6 +105,8 @@ def _shade(cell, hex_fill):
 
 
 def _source_label(rec):
+    if rec["kind"] != "social" and not (rec["url"] or "").startswith("http"):
+        return f"Arappor record: {rec['url'].split(':', 1)[-1]}"
     if rec["kind"] == "social":
         name = PLATFORMS.get(rec["platform"], rec["platform"])
         return f"{name} @{rec['account']}" if rec.get("account") else name
@@ -117,7 +119,10 @@ def _sources(doc, conn, refs, lang, label):
         return
     p = _para(doc, f"{label}: ", lang, size=9, color=MUTED, space_after=10)
     for i, rec in enumerate(recs):
-        _hyperlink(p, rec["url"], _source_label(rec), lang, size=9)
+        if (rec["url"] or "").startswith("http"):
+            _hyperlink(p, rec["url"], _source_label(rec), lang, size=9)
+        else:  # a document without a web link: cite it, don't link it
+            _font(p.add_run(_source_label(rec)), lang, size=9, color=MUTED)
         if i < len(recs) - 1:
             _font(p.add_run("; "), lang, size=9, color=MUTED)
 
@@ -129,7 +134,8 @@ def _picture(doc, image_dir, info, width_cm):
     return False
 
 
-def render_docx(conn, cfg, issue: dict, image_dir: Path, path: Path, image_infos: dict | None = None) -> Path:
+def render_docx(conn, cfg, issue: dict, image_dir: Path, path: Path, image_infos: dict | None = None,
+                draft: bool = False) -> Path:
     from . import images as images_mod
     nl, lang, month = cfg.newsletter, issue["language"], issue["month"]
     s = nl["strings"][lang]
@@ -141,6 +147,8 @@ def render_docx(conn, cfg, issue: dict, image_dir: Path, path: Path, image_infos
     sec.left_margin = sec.right_margin = Cm(2.2)
     sec.top_margin = sec.bottom_margin = Cm(2)
 
+    if draft:
+        _para(doc, "DRAFT – not approved for sending", lang, size=10, bold=True, color=RGBColor(0x6B, 0x4A, 0x00))
     # masthead: logo + both titles
     head = doc.add_table(rows=1, cols=2)
     head.autofit = False
@@ -165,6 +173,7 @@ def render_docx(conn, cfg, issue: dict, image_dir: Path, path: Path, image_infos
     _picture(doc, image_dir, infos.get(cover.get("image_ref") or ""), 16.5)
     for para in [p for p in cover.get("intro", "").split("\n\n") if p.strip()]:
         _para(doc, para.strip(), lang, size=11.5)
+    _sources(doc, conn, cover.get("refs", []), lang, s["sources"])
     if issue.get("editor_note"):
         _para(doc, s["editor_note"], lang, size=9, bold=True, color=MUTED, space_after=0)
         _para(doc, issue["editor_note"], lang, size=10, color=MUTED)

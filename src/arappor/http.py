@@ -46,6 +46,8 @@ class PoliteClient:
                 resp = self._client.get(url, headers=headers, **kw)
             except (httpx.TransportError, httpx.TimeoutException) as e:
                 last_problem = type(e).__name__
+            except (httpx.HTTPError, httpx.InvalidURL) as e:  # redirect loops, bad URLs: retrying won't help
+                raise FetchError(f"{host}: {type(e).__name__}") from e
             else:
                 if resp.status_code == 429 or resp.status_code >= 500:
                     last_problem = f"HTTP {resp.status_code}"

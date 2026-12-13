@@ -30,7 +30,8 @@ WIDE = (datetime(2000, 1, 1, tzinfo=IST), datetime(2100, 1, 1, tzinfo=IST))
 def test_rss_parses_hindu_fixture(cfg):
     src = cfg.source("hindu-chennai")
     res = REGISTRY["rss"](src, *WIDE, _ctx(cfg, _serve(FIXTURES / "feed_hindu_chennai.xml")))
-    assert res.status == "ok"
+    # a feed holds only its latest entries: asking for 2000 onwards can't be fully answered
+    assert res.status == "partial" and "only reaches back to" in res.message
     assert len(res.items) == 60
     first = res.items[0]
     assert first.kind == "article" and first.title and first.url.startswith("https://www.thehindu.com/")
@@ -48,6 +49,7 @@ def test_rss_filters_by_window(cfg):
     assert res.items, "fixture should contain items in this window"
     assert all(since <= i.published_at < until for i in res.items)
     assert len(res.items) < 60
+    assert res.status == "ok"  # the feed reaches back past `since`
 
 
 def test_rss_http_error_is_failed(cfg):

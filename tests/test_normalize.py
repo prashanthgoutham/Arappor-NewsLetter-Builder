@@ -56,6 +56,11 @@ def test_parse_date_gmt_converted_to_ist():
     assert parse_date("Sun, 30 Nov 2026 19:00:00 GMT").isoformat() == "2026-12-01T00:30:00+05:30"
 
 
+def test_parse_date_minus_zero_is_utc():
+    # RFC 5322: "-0000" means UTC with unknown local zone, not "no zone"
+    assert parse_date("Sun, 30 Nov 2026 19:00:00 -0000").isoformat() == "2026-12-01T00:30:00+05:30"
+
+
 def test_parse_date_gdelt():
     assert parse_date("20261127T143000Z").isoformat() == "2026-11-27T20:00:00+05:30"
 

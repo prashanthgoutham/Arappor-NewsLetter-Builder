@@ -5,7 +5,7 @@ import email.utils
 import hashlib
 import re
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
@@ -120,6 +120,8 @@ def parse_date(value) -> datetime | None:
             else:
                 try:
                     dt = email.utils.parsedate_to_datetime(s)
+                    if dt.tzinfo is None and re.search(r"-0000\s*$", s):
+                        dt = dt.replace(tzinfo=timezone.utc)  # RFC 5322 "-0000" = UTC
                 except (TypeError, ValueError, IndexError):
                     dt = dateparser.parse(s)
         except (ValueError, OverflowError, TypeError):

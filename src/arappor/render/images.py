@@ -87,7 +87,8 @@ def _source_for(conn, ref: str) -> tuple[str, str, str, str] | None:
         url = (rec.get("media_urls") or "").split(",")[0].strip() or _youtube_thumb(rec["url"])
         platform = {"x": "X", "youtube": "YouTube", "instagram": "Instagram", "facebook": "Facebook"}.get(rec["platform"], rec["platform"])
         text = (rec.get("text") or "").split("\n")[0][:120]
-        return (url, f"Arappor Iyakkam on {platform}", rec["url"], text) if url else None
+        who = f"@{rec['account']}" if rec.get("account") else "Arappor Iyakkam"
+        return (url, f"{who} on {platform}", rec["url"], text) if url else None
     url = rec.get("image_url") or ""
     row = conn.execute("select * from images where url=? and permitted=1", (url,)).fetchone() if url else None
     if row is None:

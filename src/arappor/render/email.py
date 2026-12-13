@@ -43,6 +43,7 @@ class RenderResult:
     images: dict = field(default_factory=dict)
     subject: str = ""
     lang: str = "en"
+    final: bool = False
 
 
 def _env() -> Environment:
@@ -73,11 +74,15 @@ def _source(conn, ref, strings) -> dict | None:
     rec = resolve_ref(conn, ref)
     if rec is None:
         return None
+    url = rec["url"] or ""
     if rec["kind"] == "social":
         label = f"{PLATFORMS.get(rec['platform'], rec['platform'])} @{rec['account']}" if rec.get("account") else PLATFORMS.get(rec["platform"], rec["platform"])
+    elif not url.startswith("http"):
+        label = f"Arappor record: {url.split(':', 1)[-1]}"  # a document without a web link: cite, don't link
     else:
-        label = rec.get("publication") or rec["url"].split("/")[2]
-    return {"ref": ref, "label": label, "url": rec["url"], "date": _fmt_date(rec.get("published_at"), strings)}
+        label = rec.get("publication") or url.split("/")[2]
+    return {"ref": ref, "label": label, "url": url, "link": url.startswith("http"),
+            "date": _fmt_date(rec.get("published_at"), strings)}
 
 
 def _cited(doc) -> set[str]:
@@ -102,8 +107,10 @@ def _directory(conn, month, doc, strings) -> list[dict]:
             title = it["title"]
         else:
             key, title = it.get("publication") or it["url"].split("/")[2], it["title"]
-        groups.setdefault(key, []).append({"title": title, "url": it["url"], "date": _fmt_date(it["published_at"], strings),
-                                           "sort": it["published_at"] or ""})
+        if not (it["url"] or "").startswith("http"):
+            title = f"{title} (Arappor record: {it['url'].split(':', 1)[-1]})"
+        groups.setdefault(key, []).append({"title": title, "url": it["url"], "link": (it["url"] or "").startswith("http"),
+                                           "date": _fmt_date(it["published_at"], strings), "sort": it["published_at"] or ""})
     out = [{"name": k, "entries": sorted(v, key=lambda i: i["sort"])} for k, v in groups.items()]
     out.sort(key=lambda g: (not g["name"].startswith("Arappor"), -len(g["entries"]), g["name"]))
     return out
@@ -148,11 +155,13 @@ def build_context(conn, cfg, month: str, lang: str, final: bool, outdir: Path, c
     donation_after = max(0, math.ceil(len(blocks) / 2) - 1) if blocks else -1
     cover = dict(doc["cover"])
     cover["image"] = imgs.get(cover.get("image_ref") or "")
+    cover["sources"] = [x for x in (_source(conn, r, strings) for r in cover.get("refs", [])) if x]
     nums = month_numbers(conn, month)
     titles = [nl["title_en"], nl["title_ta"]] if lang == "en" else [nl["title_ta"], nl["title_en"]]
     ctx = {
         "lang": lang, "f": FONTS[lang], "c": COLORS, "s": strings, "nl": nl, "titles": titles,
-        "month_label": f"{month_name} {y}", "subject": strings["subject"].format(month_name=month_name, year=y),
+        "month_label": f"{month_name} {y}",
+        "subject": ("" if final else "[DRAFT] ") + strings["subject"].format(month_name=month_name, year=y),
         "logo": imgs["logo"], "cover": cover, "editor_note": doc.get("editor_note", ""),
         "numbers": [{"value": nums[k], "label": strings["numbers"][k]} for k in strings["numbers"]],
         "blocks": blocks, "donation_after": donation_after, "donation": nl["donation"][lang],
@@ -190,12 +199,14 @@ def render_email(conn, cfg, month: str, lang: str, final: bool, outdir: Path) ->
         warnings.append(f"{lang} edition is {size // 1024} KB; Gmail clips above ~100 KB, so a compact version was also produced "
                         f"({len(compact.encode('utf-8')) // 1024} KB).")
     return RenderResult(html=html, size_bytes=size, compact_html=compact, warnings=warnings, images=ctx["images"],
-                        subject=ctx["subject"], lang=lang)
+                        subject=ctx["subject"], lang=lang, final=final)
 
 
 def render_preview(result: RenderResult, month: str, lang: str, links: dict[str, str]) -> str:
     env = _env()
     return env.get_template("preview.html.j2").render(
-        srcdoc=Markup(htmllib.escape(result.html, quote=True)), month=month, lang=lang, links=links,
+        srcdoc=Markup(htmllib.escape(result.html, quote=True)),
+        compact_srcdoc=Markup(htmllib.escape(result.compact_html, quote=True)) if result.compact_html else None,
+        month=month, lang=lang, links=links,
         size_kb=result.size_bytes // 1024, warnings=result.warnings, subject=result.subject,
         has_compact=result.compact_html is not None)

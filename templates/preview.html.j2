@@ -23,7 +23,12 @@
 <body>
 <header>
   <h1>{{ subject }} <span style="font-weight:400;color:var(--muted)">({{ size_kb }} KB)</span></h1>
+  {% if compact_srcdoc %}
+  <button class="primary" id="copy-compact" type="button">Copy compact newsletter</button>
+  <button id="copy-rendered" type="button">Copy full newsletter</button>
+  {% else %}
   <button class="primary" id="copy-rendered" type="button">Copy newsletter</button>
+  {% endif %}
   <button id="copy-source" type="button">Copy HTML source</button>
   {% for name, href in links.items() %}<a class="btn" href="{{ href }}">{{ name | upper if name|length <= 4 else name }}</a>{% endfor %}
   <span class="widths"><button type="button" data-w="680">Desktop</button> <button type="button" data-w="390">Mobile</button></span>
@@ -32,14 +37,16 @@
 {% if warnings %}
 <ul class="notes">{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
 {% endif %}
-<div class="frame"><iframe id="email" title="Newsletter preview" srcdoc="{{ srcdoc }}"></iframe></div>
+{% if compact_srcdoc %}<p class="notes">The full edition is {{ size_kb }} KB. Gmail cuts off messages over about 100 KB, so send the compact one; it links each story to the full issue online.</p>{% endif %}
+<div class="frame"><iframe id="email" title="Newsletter preview" sandbox="allow-same-origin allow-popups" srcdoc="{{ srcdoc }}"></iframe></div>
+{% if compact_srcdoc %}<iframe id="compact" title="Compact newsletter" sandbox="allow-same-origin" hidden srcdoc="{{ compact_srcdoc }}"></iframe>{% endif %}
 <script>
   const frame = document.getElementById('email');
   const status = document.getElementById('status');
   const say = (m) => { status.textContent = m; };
-  document.getElementById('copy-rendered').addEventListener('click', async () => {
-    const html = frame.srcdoc;
-    const text = frame.contentDocument ? frame.contentDocument.body.innerText : '';
+  const copyFrame = async (f) => {
+    const html = f.srcdoc;
+    const text = f.contentDocument ? f.contentDocument.body.innerText : '';
     try {
       await navigator.clipboard.write([new ClipboardItem({
         'text/html': new Blob([html], {type: 'text/html'}),
@@ -48,11 +55,15 @@
       say('Copied. Paste into a new Gmail or Outlook message.');
     } catch (e) {
       const doc = frame.contentDocument, sel = doc.getSelection(), range = doc.createRange();
+      if (f !== frame) { say('Copy blocked by the browser. Open newsletter-compact.html and copy from there.'); return; }
       range.selectNodeContents(doc.body); sel.removeAllRanges(); sel.addRange(range);
       say(doc.execCommand('copy') ? 'Copied. Paste into a new Gmail or Outlook message.' : 'Select all inside the preview and copy (Ctrl+C).');
       sel.removeAllRanges();
     }
-  });
+  };
+  document.getElementById('copy-rendered').addEventListener('click', () => copyFrame(frame));
+  const compactBtn = document.getElementById('copy-compact');
+  if (compactBtn) compactBtn.addEventListener('click', () => copyFrame(document.getElementById('compact')));
   document.getElementById('copy-source').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(frame.srcdoc); say('HTML source copied.'); }
     catch (e) { say('Copy blocked by the browser. Open newsletter.html in a text editor instead.'); }

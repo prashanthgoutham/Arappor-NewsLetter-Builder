@@ -46,13 +46,54 @@ def _relevance(item: Item, source: SourceConfig, cfg: Config) -> tuple[list[str]
     text = f"{item.title} {item.description}"
     topics, terms, mentions = match_keywords(text, cfg.keywords)
     locations = match_locations(text, cfg.keywords)
-    for t in item.raw.get("query_topics", []):
-        if t not in topics:
-            topics.append(t)
-    mentions = mentions or bool(item.raw.get("query_arappor"))
-    location_ok = bool(locations) or bool(source.params.get("regional")) or bool(item.raw.get("query_topics"))
+    # A search hit is not evidence: `site:x (terms) (Chennai OR "Tamil Nadu")` also matches site navigation.
+    # Relevance is judged on the title and description only (plus the outlet being regional).
+    location_ok = bool(locations) or bool(source.params.get("regional"))
     relevant = source.filter == "none" or mentions or (bool(topics) and location_ok)
     return topics, terms, locations, mentions, relevant
+
+
+def rescore(conn, cfg: Config) -> int:
+    """Recompute keyword relevance for stored articles (after a rule or keyword change). Returns rows changed."""
+    by_id = {s.id: s for s in cfg.sources}
+    changed = 0
+    for r in conn.execute("select id, source_id, title, description, relevant, mentions_arappor from articles").fetchall():
+        source = by_id.get(r["source_id"]) or SourceConfig(id=r["source_id"] or "", name="", kind="news", mechanism="")
+        it = Item(kind="article", source_id=source.id, url="", title=r["title"] or "", description=r["description"] or "")
+        topics, terms, locations, mentions, relevant = _relevance(it, source, cfg)
+        if int(relevant) != r["relevant"] or int(mentions) != r["mentions_arappor"]:
+            changed += 1
+        conn.execute("update articles set relevant=?, mentions_arappor=?, topics=?, matched_keywords=?, locations=? where id=?",
+                     (int(relevant), int(mentions), ", ".join(topics), ", ".join(terms), ", ".join(locations), r["id"]))
+    conn.commit()
+    return changed
+
+
+def resolve_pending(conn, resolver, budget: int) -> int:
+    """Retry Google News links left unresolved; merge into an existing row for the same article."""
+    done = 0
+    for r in conn.execute("select id, alt_url, relevant, mentions_arappor from articles where canonical_status='unresolved' "
+                          "and alt_url is not null order by published_at desc limit ?", (max(budget, 0),)).fetchall():
+        if conn.in_transaction:
+            conn.commit()
+        url, status = resolver(r["alt_url"])
+        if status != "resolved" or not url.startswith("http"):
+            continue
+        try:
+            canon = canonical_url(url)
+        except ValueError:
+            continue
+        other = conn.execute("select id from articles where canonical_url=? and id<>?", (canon, r["id"])).fetchone()
+        if other:
+            conn.execute("update articles set alt_url=coalesce(alt_url,?), relevant=max(relevant,?), "
+                         "mentions_arappor=max(mentions_arappor,?) where id=?",
+                         (r["alt_url"], r["relevant"], r["mentions_arappor"], other["id"]))
+            conn.execute("delete from articles where id=?", (r["id"],))
+        else:
+            conn.execute("update articles set url=?, canonical_url=?, canonical_status='resolved' where id=?", (url, canon, r["id"]))
+        conn.commit()
+        done += 1
+    return done
 
 
 def _store_article(conn, item: Item, source: SourceConfig, cfg: Config, resolver, budget: list[int]) -> bool:
@@ -153,14 +194,14 @@ def run_scan(cfg: Config, conn: sqlite3.Connection, client: PoliteClient, source
             res = FetchResult(src.id, "failed", message=f"{type(e).__name__}: {e}")
         new = 0
         if res.status in ("ok", "partial"):
-            new = store_items(conn, cfg, src, res.items, resolver, budget)
+            try:
+                new = store_items(conn, cfg, src, res.items, resolver, budget)
+            except Exception as e:  # a bad item or a locked database fails this source only
+                conn.rollback()
+                res = FetchResult(src.id, "failed", res.items, message=f"storing items failed: {type(e).__name__}: {e}")
         msg = redact(res.message)
-        new_success = None
-        if res.status == "ok":
-            new_success = until
-        elif res.status == "partial":
-            dates = [i.published_at for i in res.items if i.published_at]
-            new_success = max(dates) if dates else None
+        # Only a complete result moves the watermark; after a partial one the next scan re-covers the same window.
+        new_success = until if res.status == "ok" else None
         if new_success and (last is None or new_success > last):
             conn.execute("update sources set last_success_at=? where id=?", (new_success.isoformat(), src.id))
         conn.execute("update sources set status=?, last_checked_at=?, last_error=? where id=?",
@@ -169,6 +210,10 @@ def run_scan(cfg: Config, conn: sqlite3.Connection, client: PoliteClient, source
                      (src.id, started, now_ist().isoformat(), res.status, len(res.items), new, msg))
         conn.commit()
         outcomes.append(ScanOutcome(src.id, res.status, len(res.items), new, msg))
+    if budget[0] > 0:  # spend what is left of the decode budget on links earlier scans could not resolve
+        n = resolve_pending(conn, resolver or gnews.resolve, budget[0])
+        if progress and n:
+            progress(f"resolved {n} earlier Google News links")
     return outcomes
 
 
@@ -196,11 +241,16 @@ def enrich(conn, cfg: Config, client: PoliteClient, limit: int = 200) -> int:
         url = r["canonical_url"]
         host = url.split("/")[2].lower()
         skip = (r["source_id"] not in fetchable or any(host == d or host.endswith("." + d) for d in cfg.no_fetch_domains))
-        if not skip and client.allowed(url):
+        resp = None
+        if not skip:
             try:
-                resp = client.get(url)
-            except FetchError:
+                resp = client.get(url) if client.allowed(url) else None
+            except (FetchError, ValueError):
                 resp = None
+            if resp is not None:
+                final_host = resp.url.host.lower() if getattr(resp, "url", None) else host
+                if any(final_host == d or final_host.endswith("." + d) for d in cfg.no_fetch_domains):
+                    resp = None  # redirected into a site we must not fetch
             if resp is not None and resp.status_code == 200:
                 html = resp.text[:400_000]
                 published = parse_date(_meta(html, "article:published_time"))

@@ -64,7 +64,8 @@ main section. Empty sections may be left out; they are not rendered. `social_ref
     "headline": "Strong editorial headline",
     "dek": "One-line standfirst under the headline",
     "intro": "Editorial introduction (2–4 short paragraphs separated by blank lines).",
-    "image_ref": "s31"
+    "image_ref": "s31",
+    "refs": ["s31", "a210"]
   },
   "sections": [
     {
@@ -91,7 +92,11 @@ main section. Empty sections may be left out; they are not rendered. `social_ref
 }
 ```
 
-- `refs` (at least one per story) become the story's source links, in that order.
+- `refs` (at least one per story, and at least one for the cover) become the source links, in that order.
+- The file must match the approved `selection.json`: the same `cover.story_id`, each section's stories taken from that
+  section's approved list, and `social` refs from `social_refs`. Each section key appears once.
+- Social posts must be from Arappor's own accounts. A post by anyone else can't be shown as Arappor's, and its image
+  can't be used.
 - `image_ref`: `null`, a social post ref (Arappor's own media or a YouTube thumbnail), `img:<id>` for an image marked permitted,
   or an article ref **only** if that article's photo has been marked permitted (`arappor image permit`).
 - The Tamil file has the same structure and the same story ids/refs. The copy is written in natural Tamil, not translated word for word.
