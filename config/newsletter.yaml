@@ -10,7 +10,9 @@ website: "https://arappor.org"
 # ending with "/", e.g. https://arappor.org/wp-content/uploads/newsletter/2026-11/
 # Final renders are refused while this is empty (pasted emails would show broken images).
 image_base_url: ""
-# Public address of the full online issue (newsletter-preview.html uploaded to arappor.org). Used by the compact email.
+# Public web address of the folder where the month's bundle is unpacked on arappor.org (it holds en/ and ta/),
+# e.g. https://arappor.org/newsletter/2026-11/ . The compact email links each story to <this>/<lang>/newsletter.html.
+# Needed for a final render only when an edition is over 100 KB.
 issue_base_url: ""
 # Shown in the footer for replies / unsubscribe requests.
 contact_email: ""

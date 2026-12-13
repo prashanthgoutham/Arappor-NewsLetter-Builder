@@ -55,7 +55,7 @@
       say('Copied. Paste into a new Gmail or Outlook message.');
     } catch (e) {
       const doc = frame.contentDocument, sel = doc.getSelection(), range = doc.createRange();
-      if (f !== frame) { say('Copy blocked by the browser. Open newsletter-compact.html and copy from there.'); return; }
+      if (f !== frame) { say('Copy blocked by the browser. Open newsletter-email-compact.html and copy from there.'); return; }
       range.selectNodeContents(doc.body); sel.removeAllRanges(); sel.addRange(range);
       say(doc.execCommand('copy') ? 'Copied. Paste into a new Gmail or Outlook message.' : 'Select all inside the preview and copy (Ctrl+C).');
       sel.removeAllRanges();

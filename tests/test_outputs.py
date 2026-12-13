@@ -185,3 +185,14 @@ def test_docx_run_properties_follow_schema_order_and_dates_are_readable(world, t
     assert _rpr_order_ok(d.element) == []
     text = "\n".join(p.text for p in d.paragraphs)
     assert "2026-11-04" not in text and "4 நவம்பர்" in text
+
+
+def test_compact_email_file_uses_the_spec_name(world, monkeypatch):
+    from arappor import commands
+    from arappor.render import email as remail
+    monkeypatch.setattr(remail, "SIZE_LIMIT", 1000)
+    cfg, conn = world["cfg"], world["conn"]
+    issue.save_issue(conn, "2026-11", "en", _doc(world["refs"]))
+    out, res, written = commands.render_language(cfg, conn, "2026-11", "en", final=False, formats=("csv",))
+    assert written["compact"].name == "newsletter-email-compact.html" and written["compact"].exists()
+    assert "newsletter-email-compact.html" in written["preview"].read_text(encoding="utf-8")

@@ -112,7 +112,7 @@ def render_language(cfg, conn, month, lang, final, formats=("pdf", "docx", "eml"
     written = {"html": out / "newsletter.html"}
     written["html"].write_text(res.html, encoding="utf-8")
     if res.compact_html:
-        written["compact"] = out / "newsletter-compact.html"
+        written["compact"] = out / "newsletter-email-compact.html"
         written["compact"].write_text(res.compact_html, encoding="utf-8")
     from .render import outputs
     doc_formats = [f for f in formats if f not in ("bundle",)]

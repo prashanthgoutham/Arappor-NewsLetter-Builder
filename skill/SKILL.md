@@ -48,11 +48,13 @@ human approval gates are mandatory. Nothing is ever emailed automatically.
    `uv run arappor approve M --stage copy --lang en --by "<name>"` (and the same for `ta`).
 9. **Final.**
    - Images must be hosted on arappor.org. If `image_base_url` in `config/newsletter.yaml` is empty, ask the user to
-     upload `issues/M/newsletter-images/` and give you the folder link. Set it (ending in `/`), and set
-     `issue_base_url` too if the full issue is posted online.
+     upload `issues/M/newsletter-images/` and give you the folder link. Set it (ending in `/`).
+   - If an edition is over 100 KB (the draft render says so), the final render also needs `issue_base_url`: the
+     arappor.org folder where the bundle's `en/` and `ta/` folders are uploaded. The compact email links each story to
+     `<issue_base_url>/<lang>/newsletter.html`.
    - `uv run arappor render M --final`, then `uv run arappor bundle M`.
-   - Report the paths and sizes. If the email is over 100 KB, a compact version is also written, and Gmail would
-     clip the full one.
+   - Report the paths and sizes. If the email is over 100 KB, a compact version is also written
+     (`newsletter-email-compact.html`), and Gmail would clip the full one.
    - Tell the user how to send it: open the preview, choose **Copy newsletter** (or **Copy compact newsletter** when it is offered), and paste into a new Gmail or
      Outlook message (or open `newsletter.eml` in Outlook). The user sends it. You never do.
 

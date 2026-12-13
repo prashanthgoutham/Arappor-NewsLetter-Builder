@@ -125,6 +125,12 @@ def _directory(conn, month, doc, strings) -> list[dict]:
     return out
 
 
+def issue_url(nl: dict, lang: str) -> str:
+    """Web address of this language's full issue: <issue_base_url>/<lang>/newsletter.html (as laid out in the bundle)."""
+    base = (nl.get("issue_base_url") or "").strip()
+    return f"{base.rstrip('/')}/{lang}/newsletter.html" if base else ""
+
+
 def build_context(conn, cfg, month: str, lang: str, final: bool, outdir: Path, compact=False) -> tuple[dict, list[str]]:
     doc = issue_mod.load_issue(conn, month, lang)
     if doc is None:
@@ -175,7 +181,7 @@ def build_context(conn, cfg, month: str, lang: str, final: bool, outdir: Path, c
         "numbers": [{"value": nums[k], "label": strings["numbers"][k]} for k in strings["numbers"]],
         "blocks": blocks, "donation_after": donation_after, "donation": nl["donation"][lang],
         "directory": [] if compact else _directory(conn, month, doc, strings),
-        "compact": compact, "issue_url": nl.get("issue_base_url", ""), "final": final, "images": imgs,
+        "compact": compact, "issue_url": issue_url(nl, lang), "final": final, "images": imgs,
     }
     if not nl.get("image_base_url"):
         warnings.append("image_base_url is empty in config/newsletter.yaml: images only show in this local draft. "
@@ -207,6 +213,10 @@ def render_email(conn, cfg, month: str, lang: str, final: bool, outdir: Path) ->
     if size > SIZE_LIMIT:
         cctx = dict(ctx, compact=True, directory=[])
         compact = tpl.render(**cctx)
+        if not ctx["issue_url"] and final:
+            raise RenderError(f"the {lang} edition is {size // 1024} KB, so Gmail needs the compact version, whose "
+                              "'Read the full story' links need issue_base_url in config/newsletter.yaml "
+                              "(the arappor.org folder where the bundle's en/ and ta/ folders are uploaded)")
         if not ctx["issue_url"]:
             warnings.append("issue_base_url is empty: the compact email cannot link to the full online issue yet.")
         warnings.append(f"{lang} edition is {size // 1024} KB; Gmail clips above ~100 KB, so a compact version was also produced "

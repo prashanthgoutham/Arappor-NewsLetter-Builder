@@ -156,10 +156,10 @@ def test_draft_uses_local_images(world):
 
 def test_compact_produced_over_100kb(world, monkeypatch):
     monkeypatch.setattr(remail, "SIZE_LIMIT", 1000)
-    world["cfg"].newsletter["issue_base_url"] = "https://arappor.org/newsletter/2026-11/en/"
+    world["cfg"].newsletter["issue_base_url"] = "https://arappor.org/newsletter/2026-11"
     res = _render(world)
     assert res.compact_html is not None
-    assert "https://arappor.org/newsletter/2026-11/en/#story-2" in res.compact_html
+    assert "https://arappor.org/newsletter/2026-11/en/newsletter.html#story-2" in res.compact_html
     assert "Body paragraph for story 2." not in res.compact_html
     monkeypatch.setattr(remail, "SIZE_LIMIT", 10_000_000)
     assert _render(world).compact_html is None
@@ -319,3 +319,18 @@ def test_render_refuses_script_links(world):
     conn.commit()
     with pytest.raises(remail.RenderError, match="javascript:"):
         _render(world)
+
+
+def test_tamil_compact_links_to_the_tamil_issue(world, monkeypatch):
+    monkeypatch.setattr(remail, "SIZE_LIMIT", 1000)
+    world["cfg"].newsletter["issue_base_url"] = "https://arappor.org/newsletter/2026-11/"
+    res = _render(world, lang="ta")
+    assert "https://arappor.org/newsletter/2026-11/ta/newsletter.html#story-2" in res.compact_html
+    assert "/en/newsletter.html" not in res.compact_html
+
+
+def test_final_render_needing_a_compact_email_requires_issue_base_url(world, monkeypatch):
+    monkeypatch.setattr(remail, "SIZE_LIMIT", 1000)
+    world["cfg"].newsletter["image_base_url"] = "https://arappor.org/img/"
+    with pytest.raises(remail.RenderError, match="issue_base_url"):
+        _render(world, final=True, approve=True)

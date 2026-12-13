@@ -210,7 +210,7 @@ Publisher photographs (`og:image`, RSS `media:content`) are stored as reference 
 - Images are hosted on arappor.org by the user. `newsletter.yaml` has `image_base_url`. The renderer writes all image `src` values as `image_base_url + filename`.
 - Until `image_base_url` is set, drafts use local paths for preview only. A final render is refused with a clear message, because a pasted email with local images would show broken images.
 - The preview page's copy button copies the **rendered** email to the clipboard as rich HTML, so it pastes into Gmail or Outlook compose with its formatting. It also offers "copy source" for editors that accept raw HTML.
-- Gmail clips messages over about 102 KB, and Tamil text is three bytes per character. The renderer reports the size of each edition. If an edition is over 100 KB, it also produces `newsletter-email-compact.html`: same design, stories cut to their summary plus a "Read the full story" link to the full issue (`newsletter-preview.html`), which the user uploads to arappor.org next to the images (`issue_base_url`).
+- Gmail clips messages over about 102 KB, and Tamil text is three bytes per character. The renderer reports the size of each edition. If an edition is over 100 KB, it also produces `newsletter-email-compact.html`: same design, stories cut to their summary plus a "Read the full story" link to that language's full issue (`<issue_base_url>/<lang>/newsletter.html#story-N`); the user uploads the bundle's `en/` and `ta/` folders to arappor.org (`issue_base_url`). A final render that needs the compact version is refused while `issue_base_url` is empty.
 - The `.eml` (CID-embedded images) remains as an Outlook-friendly alternative that needs no hosting.
 
 ## 10. Outputs per issue (`issues/YYYY-MM/`)
