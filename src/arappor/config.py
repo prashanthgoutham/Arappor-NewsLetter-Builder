@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -92,6 +93,19 @@ def secret(name: str) -> str | None:
         load_env(_ROOT_FOR_ENV)
     value = os.environ.get(name)
     return value or None
+
+
+_SECRET_NAME = re.compile(r"(TOKEN|KEY|SECRET|PASSWORD|AUTH|CT0)", re.I)
+_SECRET_PARAM = re.compile(r"((?:access_token|api_key|key|token)=)[^&\s\"']+", re.I)
+
+
+def redact(text: str) -> str:
+    """Remove secret values (from the environment / .env) and token-like URL parameters from text."""
+    text = _SECRET_PARAM.sub(r"\1***", text or "")
+    for name, value in os.environ.items():
+        if value and len(value) >= 6 and _SECRET_NAME.search(name) and value in text:
+            text = text.replace(value, "***")
+    return text
 
 
 def load_config(root: Path) -> Config:
